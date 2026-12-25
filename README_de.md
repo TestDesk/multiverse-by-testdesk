@@ -104,7 +104,6 @@ Den ganzen Ordner 1:1 hochladen. Es wird nichts weiter gebraucht – kein PHP, k
 - **Galerie und Builder brauchen JavaScript.** Ist es im Browser blockiert (z. B. in Brave mit „JavaScript blockieren“), erscheint statt der Galerie ein Hinweis auf Deutsch und Englisch.
 - Ein Browser kann Ordner nicht selbst auslesen. Darum steht die Bilderliste in `settings.js` und wird mit dem Builder erzeugt.
 - Alle Vorschaubilder werden beim Öffnen auf einmal geladen. Bei sehr vielen Bildern dauert das entsprechend.
-- Getestet mit: Chrome/Chromium (Desktop).
 
 ---
 
@@ -137,4 +136,4 @@ Basiert auf „Multiverse“ von HTML5 UP (html5up.net, @ajlkn), CC BY 3.0. Änd
 
 ## Hinweis
 
-Dieses Projekt wurde mit Unterstützung von Claude (Anthropic) entwickelt.
+Dieses Projekt wurde mit KI-Unterstützung entwickelt.

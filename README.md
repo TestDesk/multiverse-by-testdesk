@@ -104,7 +104,6 @@ Upload the whole folder as it is. Nothing else is needed – no PHP, no database
 - **Gallery and Builder need JavaScript.** If it is blocked in the browser (e.g. in Brave with "Block JavaScript"), a note in German and English is shown instead of the gallery.
 - A browser cannot read folders by itself. That is why the image list lives in `settings.js` and is created with the Builder.
 - All thumbnails are loaded at once when the page opens. With very many images this takes accordingly longer.
-- Tested with: Chrome/Chromium (desktop).
 
 ---
 
@@ -137,4 +136,4 @@ Based on "Multiverse" by HTML5 UP (html5up.net, @ajlkn), CC BY 3.0. Changes are 
 
 ## Note
 
-This project was developed with the help of Claude (Anthropic).
+This project was developed with the assistance of AI.
