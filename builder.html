@@ -1,0 +1,1162 @@
+<!DOCTYPE HTML>
+<!--
+=============================================================================
+  EDIT BY TESTDESK - Multiverse Builder by TestDesk v1.0.0
+  DE: Grafischer Editor für settings.js. Liest die vorhandene settings.js
+      ein, zeigt alle Einstellungen mit Erklärungen und erzeugt per
+      Download eine neue settings.js. Läuft offline, ohne Server.
+      Verändert, löscht oder benennt KEINE Dateien auf der Festplatte.
+  EN: Graphical editor for settings.js. Reads the existing settings.js,
+      shows all settings with explanations and creates a new settings.js
+      as a download. Runs offline, without a server.
+      Does NOT change, delete or rename any files on disk.
+=============================================================================
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multiverse Builder by TestDesk</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon/builder-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon/builder-16x16.png" />
+<link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
+<script src="settings.js"></script>
+<style>
+@font-face { font-family: 'Source Sans Pro'; font-style: normal; font-weight: 300; src: url("assets/webfonts/source-sans-pro-latin-300-normal.woff2") format("woff2"); }
+@font-face { font-family: 'Source Sans Pro'; font-style: normal; font-weight: 400; src: url("assets/webfonts/source-sans-pro-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: 'Source Sans Pro'; font-style: italic; font-weight: 400; src: url("assets/webfonts/source-sans-pro-latin-400-italic.woff2") format("woff2"); }
+
+/* DE: Farben. Standard = HELL. Dunkel nur über den Umschalter oben rechts.
+   EN: Colours. Default = LIGHT. Dark only via the switch top right. */
+:root {
+	--bg: #f3f4f6; --panel: #ffffff; --card: #ffffff; --line: rgba(17,24,39,0.12);
+	--text: #374151; --strong: #111827; --muted: #6b7280; --accent: #2f6fd0; --danger: #c8443b; --ok: #2f9d5a; --warn: #b7791f;
+	--input: #ffffff; --hover: rgba(17,24,39,0.05); --seg-on-bg: #2f6fd0; --seg-on-fg: #ffffff; --switch-off: #cbd2dc;
+	--code-bg: #f6f7f9; --code-fg: #1f2937; --thumb-bg: #e5e7eb; --badge-bg: rgba(17,24,39,0.07); --shadow: 0 1px 2px rgba(17,24,39,0.06);
+	--preview-bg: #242629;
+}
+html[data-theme="dark"] {
+	--bg: #242629; --panel: #1f2224; --card: #2b2e32; --line: rgba(255,255,255,0.12);
+	--text: #e9e9ea; --strong: #ffffff; --muted: #a0a0a1; --accent: #5190dd; --danger: #e0645c; --ok: #5cb87a; --warn: #e3b341;
+	--input: #1b1d20; --hover: rgba(255,255,255,0.06); --seg-on-bg: rgba(255,255,255,0.85); --seg-on-fg: #242629; --switch-off: #3a3e43;
+	--code-bg: #15171a; --code-fg: #cfd3d8; --thumb-bg: #15171a; --badge-bg: rgba(255,255,255,0.1); --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: 'Source Sans Pro', Helvetica, sans-serif; font-weight: 400; font-size: 15px; line-height: 1.5; }
+a { color: var(--accent); }
+h1, h2, h3 { font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; color: var(--strong); }
+.group > h3 { color: var(--muted); }
+
+/* ---------- Kopfleiste / top bar ---------- */
+.bar { position: fixed; top: 0; left: 0; right: 0; height: 58px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 20px; z-index: 50; }
+.bar h1 { font-size: 15px; }
+.bar h1 strong { font-weight: 400; color: var(--strong); }
+.bar h1 { color: var(--strong); }
+.bar .ver { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; }
+.bar .spacer { flex: 1; }
+.bar .dirty { color: var(--warn); font-size: 13px; display: none; }
+.bar .dirty.on { display: inline; }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); padding: 5px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.lang button.active { background: var(--seg-on-bg); color: var(--seg-on-fg); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn { background: var(--panel); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: rgba(224,100,92,0.5); }
+.btn.small { padding: 4px 9px; font-size: 13px; }
+.btn.icon { padding: 5px 8px; }
+
+/* ---------- Seitenleiste / sidebar ---------- */
+.side { position: fixed; top: 58px; bottom: 0; left: 0; width: 230px; background: var(--panel); border-right: 1px solid var(--line); padding: 14px 0; overflow-y: auto; }
+.side a { display: flex; align-items: center; gap: 12px; padding: 10px 22px; color: var(--muted); text-decoration: none; font-size: 14px; border-left: 3px solid transparent; }
+.side a i { width: 18px; text-align: center; }
+.side a:hover { color: var(--text); }
+.side a.active { color: var(--strong); border-left-color: var(--accent); background: var(--hover); }
+.side .count { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+/* ---------- Inhalt / content ---------- */
+main { margin: 58px 0 0 230px; padding: 30px 40px 80px 40px; max-width: 1180px; }
+section.page { display: none; }
+section.page.active { display: block; }
+.page > h2 { font-size: 18px; margin-bottom: 6px; }
+.page > .intro { color: var(--muted); margin: 0 0 24px 0; max-width: 760px; }
+
+.group { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.group > h3 { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+.field { display: grid; grid-template-columns: 220px 1fr; gap: 6px 24px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.field:first-of-type { border-top: 0; }
+.field > label { padding-top: 7px; color: var(--strong); font-weight: 400; }
+.field .code { display: block; font-family: Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); }
+.help { color: var(--muted); font-size: 13px; margin-top: 5px; }
+
+input[type=text], input[type=number], select, textarea { width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; font: inherit; font-size: 14px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 90px; }
+input[type=number] { max-width: 140px; }
+.row { display: flex; gap: 10px; align-items: center; }
+
+/* DE: Schalter An/Aus. / EN: On/off switch. */
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span { position: absolute; inset: 0; background: var(--switch-off); border-radius: 24px; transition: .2s; cursor: pointer; }
+.switch span:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span:before { transform: translateX(20px); }
+.switch-label { color: var(--muted); font-size: 13px; }
+
+/* DE: Auswahlknöpfe. / EN: Segmented options. */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { background: transparent; color: var(--text); border: 0; border-left: 1px solid var(--line); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg { background: var(--panel); }
+.seg button.active { background: var(--seg-on-bg); color: var(--seg-on-fg); }
+
+input[type=range] { width: 260px; accent-color: var(--accent); }
+input[type=color] { width: 44px; height: 34px; padding: 2px; background: var(--input); border: 1px solid var(--line); border-radius: 4px; }
+.badge { display: inline-block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; background: var(--badge-bg); color: var(--muted); }
+.badge.new { background: rgba(47,111,208,0.14); color: var(--accent); }
+
+/* ---------- Mini-Vorschau Aussehen / look preview ---------- */
+.lookprev { display: flex; gap: 0; width: 360px; margin-top: 6px; background: var(--preview-bg); padding: 10px; border-radius: 4px; }
+.lookprev .t { flex: 1; height: 80px; position: relative; overflow: hidden; }
+.lookprev .t .img { position: absolute; inset: 0; transition: filter var(--d, .4s) ease, transform var(--d, .4s) ease; }
+.lookprev .t::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.lookprev .t::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--ov, rgba(74,72,72,.65)); transition: background-color var(--d, .4s) ease; }
+.lookprev .t:hover::after { background: var(--hv, rgba(81,144,221,.31)); }
+.lookprev .t:hover .img { filter: blur(0) !important; transform: scale(var(--zh, 1.15)) !important; }
+/* Vorschau bleibt beim Scrollen sichtbar / preview stays visible while scrolling */
+.group.sticky-prev { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 6px 24px rgba(17,24,39,.12); }
+.opac { display: flex; align-items: center; gap: 10px; }
+.opac input[type=range] { width: 200px; }
+.opac .val { min-width: 44px; color: var(--strong); }
+
+/* ---------- Karten (Menü, Social) / cards ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.card-head .grip { color: var(--muted); cursor: grab; }
+.card-head .ic { width: 30px; height: 30px; border-radius: 4px; color: var(--strong); background: var(--badge-bg); display: flex; align-items: center; justify-content: center; }
+.card-head .name { font-weight: 400; color: var(--strong); min-width: 110px; }
+.card-head .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.card-body { border-top: 1px solid var(--line); padding: 6px 16px 12px 16px; }
+.card.off .card-head .name, .card.off .card-head .ic { opacity: .45; }
+.card.dragging { opacity: .4; }
+.card.dropbefore { box-shadow: 0 -3px 0 var(--accent); }
+
+/* ---------- Bilder / images ---------- */
+.drop { background: var(--panel); border: 2px dashed var(--line); border-radius: 8px; padding: 26px; text-align: center; color: var(--muted); margin-bottom: 16px; }
+.drop i { font-size: 30px; display: block; margin-bottom: 8px; color: var(--accent); opacity: .8; }
+.drop .or { margin: 8px 0; font-size: 13px; }
+.status { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 14px 0; font-size: 14px; }
+.status span i { margin-right: 6px; }
+.status .ok { color: var(--ok); } .status .warn { color: var(--warn); } .status .muted { color: var(--muted); }
+
+.imgtable { width: 100%; border-collapse: collapse; }
+.imgtable th { text-align: left; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.imgtable td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.imgtable tr.dragging { opacity: .35; }
+.imgtable tr.dropbefore td { box-shadow: inset 0 3px 0 var(--accent); }
+.imgtable .grip { color: var(--muted); cursor: grab; padding-top: 22px; text-align: center; width: 28px; }
+.imgtable .thumb { width: 92px; }
+.imgtable .thumb img { width: 84px; height: 60px; object-fit: contain; background: var(--thumb-bg); border-radius: 3px; display: block; }
+.imgtable .file { font-family: Menlo, Consolas, monospace; font-size: 12px; color: var(--strong); width: 170px; word-break: break-all; padding-top: 12px; }
+.imgtable .file .w { display: block; color: var(--warn); font-family: 'Source Sans Pro', sans-serif; font-size: 12px; margin-top: 4px; }
+.imgtable input, .imgtable textarea { font-size: 13px; padding: 5px 8px; }
+.imgtable textarea { min-height: 54px; }
+.imgtable .num { color: var(--muted); font-size: 12px; text-align: right; width: 30px; padding-top: 22px; }
+
+/* ---------- Fenster, Overlay, Meldung / dialogs, overlay, toast ---------- */
+.modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.35); display: none; align-items: center; justify-content: center; z-index: 100; }
+.modal-bg.on { display: flex; }
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; width: 520px; max-width: 92vw; padding: 24px 26px; box-shadow: 0 20px 60px rgba(17,24,39,.25); }
+.modal h3 { font-size: 14px; margin-bottom: 12px; color: var(--strong); }
+.modal p { color: var(--muted); margin: 0 0 10px 0; }
+.modal ul { margin: 6px 0 12px 0; padding-left: 18px; color: var(--text); font-size: 14px; }
+.modal .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.modal { max-height: calc(100vh - 32px); overflow-y: auto; }
+/* Hinweisfenster mit fester Kopf-/Fußzeile, nur die Mitte scrollt.
+           Report dialog with fixed head/foot, only the middle scrolls. */
+.modal.report { display: flex; flex-direction: column; overflow: hidden; width: 760px; }
+.modal.report > h3, .modal.report > .actions { flex-shrink: 0; }
+.modal.report .modal-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-top: 10px; }
+.modal.report .actions { margin-top: 14px; }
+.modal ul.files { column-width: 210px; column-gap: 24px; list-style: none; padding-left: 0; }
+.modal ul.files li { break-inside: avoid; padding: 2px 0; overflow-wrap: anywhere; }
+.modal ul.sum { list-style: none; padding-left: 0; }
+.modal ul.sum li { padding: 2px 0; }
+.modal ul.sum b { color: var(--strong); font-weight: 400; display: inline-block; min-width: 2.2em; text-align: right; margin-right: 6px; }
+.modal details { margin: 4px 0 12px 0; }
+.modal details summary { cursor: pointer; color: var(--accent); }
+.modal .fix { color: var(--muted); }
+.modal pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 12px; max-height: 340px; overflow: auto; font-size: 12px; color: var(--code-fg); }
+
+.dropover { position: fixed; inset: 0; background: rgba(47,111,208,0.12); border: 4px dashed var(--accent); z-index: 90; display: none; align-items: center; justify-content: center; font-size: 22px; color: var(--accent); letter-spacing: 0.08em; }
+.dropover.on { display: flex; }
+.toast { position: fixed; right: 24px; bottom: 24px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); padding: 14px 18px; border-radius: 6px; max-width: 420px; display: none; z-index: 120; box-shadow: 0 10px 30px rgba(17,24,39,.18); }
+.toast.on { display: block; }
+.toast b { font-weight: 400; color: var(--strong); display: block; margin-bottom: 4px; }
+.toast span { color: var(--muted); font-size: 13px; }
+
+.details summary { cursor: pointer; color: var(--accent); margin: 4px 0 8px 0; }
+.labels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+.labels-grid label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; font-family: Menlo, Consolas, monospace; }
+
+/* ---------- Icon-Auswahl, Eingabefelder, Hinweisband / icon picker, inputs, banner ---------- */
+.mini { max-width: 110px !important; }
+.or-label { color: var(--muted); font-size: 13px; margin: 0 4px; }
+.icon-btn { display: inline-flex; align-items: center; gap: 10px; }
+.icon-prev { width: 38px; height: 34px; border: 1px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: var(--strong); background: var(--input); }
+.picker-tools { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; max-height: 420px; overflow-y: auto; padding: 2px; }
+.picker-grid button { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 10px 4px 6px 4px; cursor: pointer; color: var(--strong); display: flex; flex-direction: column; align-items: center; gap: 6px; font: inherit; }
+.picker-grid button i { font-size: 20px; }
+.picker-grid button span { font-size: 10px; color: var(--muted); word-break: break-all; text-align: center; line-height: 1.2; }
+.picker-grid button:hover { border-color: var(--accent); }
+.picker-grid button.active { border-color: var(--accent); background: rgba(47,111,208,0.10); }
+.picker-count { color: var(--muted); font-size: 12px; margin-left: auto; }
+.banner { background: rgba(183,121,31,0.10); border: 1px solid rgba(183,121,31,0.35); color: var(--text); border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start; }
+.banner i { color: var(--warn); margin-top: 3px; }
+.sizes-row { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
+.sizes-row .lname { width: 120px; color: var(--strong); }
+.sq { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; }
+.shape-ic { display: inline-block; border: 1.5px solid currentColor; border-radius: 1px; vertical-align: middle; margin-right: 6px; }
+.seg.shapes button { display: inline-flex; align-items: center; }
+.colorrow .swatch { width: 52px; height: 36px; border: 2px solid var(--line); border-radius: 4px; padding: 0; cursor: pointer; }
+.colorrow .pick { display: inline-flex; align-items: center; gap: 8px; }
+.quick { display: inline-flex; gap: 6px; margin-left: 8px; }
+.quick button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.wide-modal { width: 860px !important; }
+</style>
+</head>
+<body>
+
+		<!-- =============================================================
+		     EDIT BY TESTDESK
+		     DE: Hinweis, wenn JavaScript im Browser blockiert ist. Ohne
+		         JavaScript bleibt die Seite sonst leer. Der Text steht fest
+		         hier (nicht in settings.js), weil settings.js selbst
+		         JavaScript ist.
+		     EN: Note when JavaScript is blocked in the browser. Without
+		         JavaScript the page would stay empty. The text is fixed
+		         here (not in settings.js) because settings.js is
+		         JavaScript itself.
+		     ============================================================= -->
+		<noscript>
+			<div style="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:2em;background:#f3f4f6;font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;text-align:center;">
+				<div style="max-width:34em;line-height:1.6;">
+					<p style="margin:0 0 0.4em 0;color:#1f2937;font-size:1.25em;letter-spacing:0.05em;">Der Builder braucht JavaScript.</p>
+					<p style="margin:0 0 1.4em 0;color:#4b5563;">Bitte erlaube JavaScript für diese Seite in deinem Browser und lade sie neu.</p>
+					<div style="border-top:1px solid #d1d5db;margin:0 auto 1.4em auto;width:6em;"></div>
+					<p style="margin:0 0 0.4em 0;color:#1f2937;font-size:1.25em;letter-spacing:0.05em;">The builder needs JavaScript.</p>
+					<p style="margin:0;color:#4b5563;">Please allow JavaScript for this page in your browser and reload it.</p>
+				</div>
+			</div>
+		</noscript>
+
+<!-- ================= Kopfleiste / top bar ================= -->
+<div class="bar">
+	<h1><strong>Multiverse</strong> Builder <span style="font-weight:400;opacity:.7">by TestDesk</span></h1>
+	<span class="ver" id="ver"></span>
+	<span class="spacer"></span>
+	<span class="dirty" id="dirty"><i class="fas fa-circle" style="font-size:8px"></i> <span data-i18n="unsaved"></span></span>
+	<div class="lang" id="themeSwitch"><button data-theme="light" class="active" title="Hell / Light"><i class="fas fa-sun"></i></button><button data-theme="dark" title="Dunkel / Dark"><i class="fas fa-moon"></i></button></div>
+	<div class="lang"><button data-lang="de" class="active">DE</button><button data-lang="en">EN</button></div>
+	<a class="btn" href="index.html" target="_blank"><i class="fas fa-external-link-alt"></i><span data-i18n="openGallery"></span></a>
+	<button class="btn" id="btnCode"><i class="fas fa-code"></i><span data-i18n="showCode"></span></button>
+	<button class="btn primary" id="btnDownload"><i class="fas fa-download"></i><span data-i18n="download"></span></button>
+</div>
+
+<!-- ================= Seitenleiste / sidebar ================= -->
+<nav class="side" id="side"></nav>
+
+<!-- ================= Inhalt / content ================= -->
+<main id="main"></main>
+
+<!-- ================= Fenster / dialogs ================= -->
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="dropover" id="dropover"><span data-i18n="dropHere"></span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============================================================================
+   DE: ICON-LISTE. Beim Bauen aus den Font-Awesome-Dateien dieses Projekts
+       gelesen (Version 5.15.4) - nur Icons, die hier wirklich existieren.
+   EN: ICON LIST. Read at build time from this project's Font Awesome files
+       (version 5.15.4) - only icons that really exist here.
+   ============================================================================= */
+var FA = {"solid":["ad","address-book","address-card","adjust","air-freshener","align-center","align-justify","align-left","align-right","allergies","ambulance","american-sign-language-interpreting","anchor","angle-double-down","angle-double-left","angle-double-right","angle-double-up","angle-down","angle-left","angle-right","angle-up","angry","ankh","apple-alt","archive","archway","arrow-alt-circle-down","arrow-alt-circle-left","arrow-alt-circle-right","arrow-alt-circle-up","arrow-circle-down","arrow-circle-left","arrow-circle-right","arrow-circle-up","arrow-down","arrow-left","arrow-right","arrow-up","arrows-alt","arrows-alt-h","arrows-alt-v","assistive-listening-systems","asterisk","at","atlas","atom","audio-description","award","baby","baby-carriage","backspace","backward","bacon","bacteria","bacterium","bahai","balance-scale","balance-scale-left","balance-scale-right","ban","band-aid","barcode","bars","baseball-ball","basketball-ball","bath","battery-empty","battery-full","battery-half","battery-quarter","battery-three-quarters","bed","beer","bell","bell-slash","bezier-curve","bible","bicycle","biking","binoculars","biohazard","birthday-cake","blender","blender-phone","blind","blog","bold","bolt","bomb","bone","bong","book","book-dead","book-medical","book-open","book-reader","bookmark","border-all","border-none","border-style","bowling-ball","box","box-open","box-tissue","boxes","braille","brain","bread-slice","briefcase","briefcase-medical","broadcast-tower","broom","brush","bug","building","bullhorn","bullseye","burn","bus","bus-alt","business-time","calculator","calendar","calendar-alt","calendar-check","calendar-day","calendar-minus","calendar-plus","calendar-times","calendar-week","camera","camera-retro","campground","candy-cane","cannabis","capsules","car","car-alt","car-battery","car-crash","car-side","caravan","caret-down","caret-left","caret-right","caret-square-down","caret-square-left","caret-square-right","caret-square-up","caret-up","carrot","cart-arrow-down","cart-plus","cash-register","cat","certificate","chair","chalkboard","chalkboard-teacher","charging-station","chart-area","chart-bar","chart-line","chart-pie","check","check-circle","check-double","check-square","cheese","chess","chess-bishop","chess-board","chess-king","chess-knight","chess-pawn","chess-queen","chess-rook","chevron-circle-down","chevron-circle-left","chevron-circle-right","chevron-circle-up","chevron-down","chevron-left","chevron-right","chevron-up","child","church","circle","circle-notch","city","clinic-medical","clipboard","clipboard-check","clipboard-list","clock","clone","closed-captioning","cloud","cloud-download-alt","cloud-meatball","cloud-moon","cloud-moon-rain","cloud-rain","cloud-showers-heavy","cloud-sun","cloud-sun-rain","cloud-upload-alt","cocktail","code","code-branch","coffee","cog","cogs","coins","columns","comment","comment-alt","comment-dollar","comment-dots","comment-medical","comment-slash","comments","comments-dollar","compact-disc","compass","compress","compress-alt","compress-arrows-alt","concierge-bell","cookie","cookie-bite","copy","copyright","couch","credit-card","crop","crop-alt","cross","crosshairs","crow","crown","crutch","cube","cubes","cut","database","deaf","democrat","desktop","dharmachakra","diagnoses","dice","dice-d20","dice-d6","dice-five","dice-four","dice-one","dice-six","dice-three","dice-two","digital-tachograph","directions","disease","divide","dizzy","dna","dog","dollar-sign","dolly","dolly-flatbed","donate","door-closed","door-open","dot-circle","dove","download","drafting-compass","dragon","draw-polygon","drum","drum-steelpan","drumstick-bite","dumbbell","dumpster","dumpster-fire","dungeon","edit","egg","eject","ellipsis-h","ellipsis-v","envelope","envelope-open","envelope-open-text","envelope-square","equals","eraser","ethernet","euro-sign","exchange-alt","exclamation","exclamation-circle","exclamation-triangle","expand","expand-alt","expand-arrows-alt","external-link-alt","external-link-square-alt","eye","eye-dropper","eye-slash","fan","fast-backward","fast-forward","faucet","fax","feather","feather-alt","female","fighter-jet","file","file-alt","file-archive","file-audio","file-code","file-contract","file-csv","file-download","file-excel","file-export","file-image","file-import","file-invoice","file-invoice-dollar","file-medical","file-medical-alt","file-pdf","file-powerpoint","file-prescription","file-signature","file-upload","file-video","file-word","fill","fill-drip","film","filter","fingerprint","fire","fire-alt","fire-extinguisher","first-aid","fish","fist-raised","flag","flag-checkered","flag-usa","flask","flushed","folder","folder-minus","folder-open","folder-plus","font","football-ball","forward","frog","frown","frown-open","funnel-dollar","futbol","gamepad","gas-pump","gavel","gem","genderless","ghost","gift","gifts","glass-cheers","glass-martini","glass-martini-alt","glass-whiskey","glasses","globe","globe-africa","globe-americas","globe-asia","globe-europe","golf-ball","gopuram","graduation-cap","greater-than","greater-than-equal","grimace","grin","grin-alt","grin-beam","grin-beam-sweat","grin-hearts","grin-squint","grin-squint-tears","grin-stars","grin-tears","grin-tongue","grin-tongue-squint","grin-tongue-wink","grin-wink","grip-horizontal","grip-lines","grip-lines-vertical","grip-vertical","guitar","h-square","hamburger","hammer","hamsa","hand-holding","hand-holding-heart","hand-holding-medical","hand-holding-usd","hand-holding-water","hand-lizard","hand-middle-finger","hand-paper","hand-peace","hand-point-down","hand-point-left","hand-point-right","hand-point-up","hand-pointer","hand-rock","hand-scissors","hand-sparkles","hand-spock","hands","hands-helping","hands-wash","handshake","handshake-alt-slash","handshake-slash","hanukiah","hard-hat","hashtag","hat-cowboy","hat-cowboy-side","hat-wizard","hdd","head-side-cough","head-side-cough-slash","head-side-mask","head-side-virus","heading","headphones","headphones-alt","headset","heart","heart-broken","heartbeat","helicopter","highlighter","hiking","hippo","history","hockey-puck","holly-berry","home","horse","horse-head","hospital","hospital-alt","hospital-symbol","hospital-user","hot-tub","hotdog","hotel","hourglass","hourglass-end","hourglass-half","hourglass-start","house-damage","house-user","hryvnia","i-cursor","ice-cream","icicles","icons","id-badge","id-card","id-card-alt","igloo","image","images","inbox","indent","industry","infinity","info","info-circle","italic","jedi","joint","journal-whills","kaaba","key","keyboard","khanda","kiss","kiss-beam","kiss-wink-heart","kiwi-bird","landmark","language","laptop","laptop-code","laptop-house","laptop-medical","laugh","laugh-beam","laugh-squint","laugh-wink","layer-group","leaf","lemon","less-than","less-than-equal","level-down-alt","level-up-alt","life-ring","lightbulb","link","lira-sign","list","list-alt","list-ol","list-ul","location-arrow","lock","lock-open","long-arrow-alt-down","long-arrow-alt-left","long-arrow-alt-right","long-arrow-alt-up","low-vision","luggage-cart","lungs","lungs-virus","magic","magnet","mail-bulk","male","map","map-marked","map-marked-alt","map-marker","map-marker-alt","map-pin","map-signs","marker","mars","mars-double","mars-stroke","mars-stroke-h","mars-stroke-v","mask","medal","medkit","meh","meh-blank","meh-rolling-eyes","memory","menorah","mercury","meteor","microchip","microphone","microphone-alt","microphone-alt-slash","microphone-slash","microscope","minus","minus-circle","minus-square","mitten","mobile","mobile-alt","money-bill","money-bill-alt","money-bill-wave","money-bill-wave-alt","money-check","money-check-alt","monument","moon","mortar-pestle","mosque","motorcycle","mountain","mouse","mouse-pointer","mug-hot","music","network-wired","neuter","newspaper","not-equal","notes-medical","object-group","object-ungroup","oil-can","om","otter","outdent","pager","paint-brush","paint-roller","palette","pallet","paper-plane","paperclip","parachute-box","paragraph","parking","passport","pastafarianism","paste","pause","pause-circle","paw","peace","pen","pen-alt","pen-fancy","pen-nib","pen-square","pencil-alt","pencil-ruler","people-arrows","people-carry","pepper-hot","percent","percentage","person-booth","phone","phone-alt","phone-slash","phone-square","phone-square-alt","phone-volume","photo-video","piggy-bank","pills","pizza-slice","place-of-worship","plane","plane-arrival","plane-departure","plane-slash","play","play-circle","plug","plus","plus-circle","plus-square","podcast","poll","poll-h","poo","poo-storm","poop","portrait","pound-sign","power-off","pray","praying-hands","prescription","prescription-bottle","prescription-bottle-alt","print","procedures","project-diagram","pump-medical","pump-soap","puzzle-piece","qrcode","question","question-circle","quidditch","quote-left","quote-right","quran","radiation","radiation-alt","rainbow","random","receipt","record-vinyl","recycle","redo","redo-alt","registered","remove-format","reply","reply-all","republican","restroom","retweet","ribbon","ring","road","robot","rocket","route","rss","rss-square","ruble-sign","ruler","ruler-combined","ruler-horizontal","ruler-vertical","running","rupee-sign","sad-cry","sad-tear","satellite","satellite-dish","save","school","screwdriver","scroll","sd-card","search","search-dollar","search-location","search-minus","search-plus","seedling","server","shapes","share","share-alt","share-alt-square","share-square","shekel-sign","shield-alt","shield-virus","ship","shipping-fast","shoe-prints","shopping-bag","shopping-basket","shopping-cart","shower","shuttle-van","sign","sign-in-alt","sign-language","sign-out-alt","signal","signature","sim-card","sink","sitemap","skating","skiing","skiing-nordic","skull","skull-crossbones","slash","sleigh","sliders-h","smile","smile-beam","smile-wink","smog","smoking","smoking-ban","sms","snowboarding","snowflake","snowman","snowplow","soap","socks","solar-panel","sort","sort-alpha-down","sort-alpha-down-alt","sort-alpha-up","sort-alpha-up-alt","sort-amount-down","sort-amount-down-alt","sort-amount-up","sort-amount-up-alt","sort-down","sort-numeric-down","sort-numeric-down-alt","sort-numeric-up","sort-numeric-up-alt","sort-up","spa","space-shuttle","spell-check","spider","spinner","splotch","spray-can","square","square-full","square-root-alt","stamp","star","star-and-crescent","star-half","star-half-alt","star-of-david","star-of-life","step-backward","step-forward","stethoscope","sticky-note","stop","stop-circle","stopwatch","stopwatch-20","store","store-alt","store-alt-slash","store-slash","stream","street-view","strikethrough","stroopwafel","subscript","subway","suitcase","suitcase-rolling","sun","superscript","surprise","swatchbook","swimmer","swimming-pool","synagogue","sync","sync-alt","syringe","table","table-tennis","tablet","tablet-alt","tablets","tachometer-alt","tag","tags","tape","tasks","taxi","teeth","teeth-open","temperature-high","temperature-low","tenge","terminal","text-height","text-width","th","th-large","th-list","theater-masks","thermometer","thermometer-empty","thermometer-full","thermometer-half","thermometer-quarter","thermometer-three-quarters","thumbs-down","thumbs-up","thumbtack","ticket-alt","times","times-circle","tint","tint-slash","tired","toggle-off","toggle-on","toilet","toilet-paper","toilet-paper-slash","toolbox","tools","tooth","torah","torii-gate","tractor","trademark","traffic-light","trailer","train","tram","transgender","transgender-alt","trash","trash-alt","trash-restore","trash-restore-alt","tree","trophy","truck","truck-loading","truck-monster","truck-moving","truck-pickup","tshirt","tty","tv","umbrella","umbrella-beach","underline","undo","undo-alt","universal-access","university","unlink","unlock","unlock-alt","upload","user","user-alt","user-alt-slash","user-astronaut","user-check","user-circle","user-clock","user-cog","user-edit","user-friends","user-graduate","user-injured","user-lock","user-md","user-minus","user-ninja","user-nurse","user-plus","user-secret","user-shield","user-slash","user-tag","user-tie","user-times","users","users-cog","users-slash","utensil-spoon","utensils","vector-square","venus","venus-double","venus-mars","vest","vest-patches","vial","vials","video","video-slash","vihara","virus","virus-slash","viruses","voicemail","volleyball-ball","volume-down","volume-mute","volume-off","volume-up","vote-yea","vr-cardboard","walking","wallet","warehouse","water","wave-square","weight","weight-hanging","wheelchair","wifi","wind","window-close","window-maximize","window-minimize","window-restore","wine-bottle","wine-glass","wine-glass-alt","won-sign","wrench","x-ray","yen-sign","yin-yang"],"regular":["address-book","address-card","angry","arrow-alt-circle-down","arrow-alt-circle-left","arrow-alt-circle-right","arrow-alt-circle-up","bell","bell-slash","bookmark","building","calendar","calendar-alt","calendar-check","calendar-minus","calendar-plus","calendar-times","caret-square-down","caret-square-left","caret-square-right","caret-square-up","chart-bar","check-circle","check-square","circle","clipboard","clock","clone","closed-captioning","comment","comment-alt","comment-dots","comments","compass","copy","copyright","credit-card","dizzy","dot-circle","edit","envelope","envelope-open","eye","eye-slash","file","file-alt","file-archive","file-audio","file-code","file-excel","file-image","file-pdf","file-powerpoint","file-video","file-word","flag","flushed","folder","folder-open","frown","frown-open","futbol","gem","grimace","grin","grin-alt","grin-beam","grin-beam-sweat","grin-hearts","grin-squint","grin-squint-tears","grin-stars","grin-tears","grin-tongue","grin-tongue-squint","grin-tongue-wink","grin-wink","hand-lizard","hand-paper","hand-peace","hand-point-down","hand-point-left","hand-point-right","hand-point-up","hand-pointer","hand-rock","hand-scissors","hand-spock","handshake","hdd","heart","hospital","hourglass","id-badge","id-card","image","images","keyboard","kiss","kiss-beam","kiss-wink-heart","laugh","laugh-beam","laugh-squint","laugh-wink","lemon","life-ring","lightbulb","list-alt","map","meh","meh-blank","meh-rolling-eyes","minus-square","money-bill-alt","moon","newspaper","object-group","object-ungroup","paper-plane","pause-circle","play-circle","plus-square","question-circle","registered","sad-cry","sad-tear","save","share-square","smile","smile-beam","smile-wink","snowflake","square","star","star-half","sticky-note","stop-circle","sun","surprise","thumbs-down","thumbs-up","times-circle","tired","trash-alt","user","user-circle","window-close","window-maximize","window-minimize","window-restore"],"brands":["500px","accessible-icon","accusoft","acquisitions-incorporated","adn","adversal","affiliatetheme","airbnb","algolia","alipay","amazon","amazon-pay","amilia","android","angellist","angrycreative","angular","app-store","app-store-ios","apper","apple","apple-pay","artstation","asymmetrik","atlassian","audible","autoprefixer","avianex","aviato","aws","bandcamp","battle-net","behance","behance-square","bimobject","bitbucket","bitcoin","bity","black-tie","blackberry","blogger","blogger-b","bluetooth","bluetooth-b","bootstrap","btc","buffer","buromobelexperte","buy-n-large","buysellads","canadian-maple-leaf","cc-amazon-pay","cc-amex","cc-apple-pay","cc-diners-club","cc-discover","cc-jcb","cc-mastercard","cc-paypal","cc-stripe","cc-visa","centercode","centos","chrome","chromecast","cloudflare","cloudscale","cloudsmith","cloudversify","codepen","codiepie","confluence","connectdevelop","contao","cotton-bureau","cpanel","creative-commons","creative-commons-by","creative-commons-nc","creative-commons-nc-eu","creative-commons-nc-jp","creative-commons-nd","creative-commons-pd","creative-commons-pd-alt","creative-commons-remix","creative-commons-sa","creative-commons-sampling","creative-commons-sampling-plus","creative-commons-share","creative-commons-zero","critical-role","css3","css3-alt","cuttlefish","d-and-d","d-and-d-beyond","dailymotion","dashcube","deezer","delicious","deploydog","deskpro","dev","deviantart","dhl","diaspora","digg","digital-ocean","discord","discourse","dochub","docker","draft2digital","dribbble","dribbble-square","dropbox","drupal","dyalog","earlybirds","ebay","edge","edge-legacy","elementor","ello","ember","empire","envira","erlang","ethereum","etsy","evernote","expeditedssl","facebook","facebook-f","facebook-messenger","facebook-square","fantasy-flight-games","fedex","fedora","figma","firefox","firefox-browser","first-order","first-order-alt","firstdraft","flickr","flipboard","fly","font-awesome","font-awesome-alt","font-awesome-flag","fonticons","fonticons-fi","fort-awesome","fort-awesome-alt","forumbee","foursquare","free-code-camp","freebsd","fulcrum","galactic-republic","galactic-senate","get-pocket","gg","gg-circle","git","git-alt","git-square","github","github-alt","github-square","gitkraken","gitlab","gitter","glide","glide-g","gofore","goodreads","goodreads-g","google","google-drive","google-pay","google-play","google-plus","google-plus-g","google-plus-square","google-wallet","gratipay","grav","gripfire","grunt","guilded","gulp","hacker-news","hacker-news-square","hackerrank","hips","hire-a-helper","hive","hooli","hornbill","hotjar","houzz","html5","hubspot","ideal","imdb","innosoft","instagram","instagram-square","instalod","intercom","internet-explorer","invision","ioxhost","itch-io","itunes","itunes-note","java","jedi-order","jenkins","jira","joget","joomla","js","js-square","jsfiddle","kaggle","keybase","keycdn","kickstarter","kickstarter-k","korvue","laravel","lastfm","lastfm-square","leanpub","less","line","linkedin","linkedin-in","linode","linux","lyft","magento","mailchimp","mandalorian","markdown","mastodon","maxcdn","mdb","medapps","medium","medium-m","medrt","meetup","megaport","mendeley","microblog","microsoft","mix","mixcloud","mixer","mizuni","modx","monero","napster","neos","nimblr","node","node-js","npm","ns8","nutritionix","octopus-deploy","odnoklassniki","odnoklassniki-square","old-republic","opencart","openid","opera","optin-monster","orcid","osi","page4","pagelines","palfed","patreon","paypal","penny-arcade","perbyte","periscope","phabricator","phoenix-framework","phoenix-squadron","php","pied-piper","pied-piper-alt","pied-piper-hat","pied-piper-pp","pied-piper-square","pinterest","pinterest-p","pinterest-square","playstation","product-hunt","pushed","python","qq","quinscape","quora","r-project","raspberry-pi","ravelry","react","reacteurope","readme","rebel","red-river","reddit","reddit-alien","reddit-square","redhat","renren","replyd","researchgate","resolving","rev","rocketchat","rockrms","rust","safari","salesforce","sass","schlix","scribd","searchengin","sellcast","sellsy","servicestack","shirtsinbulk","shopify","shopware","simplybuilt","sistrix","sith","sketch","skyatlas","skype","slack","slack-hash","slideshare","snapchat","snapchat-ghost","snapchat-square","soundcloud","sourcetree","speakap","speaker-deck","spotify","squarespace","stack-exchange","stack-overflow","stackpath","staylinked","steam","steam-square","steam-symbol","sticker-mule","strava","stripe","stripe-s","studiovinari","stumbleupon","stumbleupon-circle","superpowers","supple","suse","swift","symfony","teamspeak","telegram","telegram-plane","tencent-weibo","the-red-yeti","themeco","themeisle","think-peaks","tiktok","trade-federation","trello","tumblr","tumblr-square","twitch","twitter","twitter-square","typo3","uber","ubuntu","uikit","umbraco","uncharted","uniregistry","unity","unsplash","untappd","ups","usb","usps","ussunnah","vaadin","viacoin","viadeo","viadeo-square","viber","vimeo","vimeo-square","vimeo-v","vine","vk","vnv","vuejs","watchman-monitoring","waze","weebly","weibo","weixin","whatsapp","whatsapp-square","whmcs","wikipedia-w","windows","wix","wizards-of-the-coast","wodu","wolf-pack-battalion","wordpress","wordpress-simple","wpbeginner","wpexplorer","wpforms","wpressr","xbox","xing","xing-square","y-combinator","yahoo","yammer","yandex","yandex-international","yarn","yelp","yoast","youtube","youtube-square","zhihu"]};
+var BUILDER_VERSION = '1.0.0';
+
+/* =============================================================================
+   DE: TEXTE DES BUILDERS (Deutsch / Englisch). Immer nur EINE Sprache sichtbar.
+   EN: BUILDER TEXTS (German / English). Only ONE language visible at a time.
+   ============================================================================= */
+var T = {
+de: {
+	unsaved: 'Nicht gespeicherte Änderungen', openGallery: 'Galerie öffnen', showCode: 'Code ansehen', download: 'settings.js herunterladen',
+	dropHere: 'Ordner „images“ hier loslassen',
+	navGeneral: 'Allgemein', navLook: 'Aussehen', navMenu: 'Menü & Fenster', navGear: 'Zahnrad', navLayouts: 'Darstellungen', navSocial: 'Social-Icons', navForm: 'Kontaktformular', navImages: 'Bilder',
+	completed: 'In deiner settings.js fehlten einige Einstellungen. Sie wurden mit den Standardwerten ergänzt – in der Galerie ändert sich dadurch nichts. Bitte einmal herunterladen und die alte Datei ersetzen.',
+	generalTitle: 'Allgemein', generalIntro: 'Name, Titel und Text im Footer. Was hier steht, sehen die Besucher im Browser-Tab und in der Menüleiste.',
+	gProject: 'Projekt', gTitles: 'Titel', gFooter: 'Footer',
+	projectName: 'Projektname', projectNameHelp: 'Nur zur Info im Code, wird nirgends angezeigt.',
+	projectVersion: 'Version', projectVersionHelp: 'Wird automatisch eingetragen.',
+	pageTitle: 'Titel im Browser-Tab', pageTitleHelp: 'Erscheint im Tab und als Name beim Speichern als Lesezeichen.',
+	logoBold: 'Titel in der Leiste – fett', logoBoldHelp: 'Erster, fett gedruckter Teil des Titels unten links.',
+	logoNormal: 'Titel in der Leiste – normal', logoNormalHelp: 'Zweiter Teil, normal gedruckt. Darf leer sein.',
+	logoLink: 'Link des Titels', logoLinkHelp: 'Wohin ein Klick auf den Titel führt. Normalerweise index.html.',
+	footerName: 'Text im Footer', footerNameHelp: 'Steht unten in den Fenstern (About, Info …). Pro Fenster ein- und ausschaltbar unter „Menü & Fenster“.',
+	lookTitle: 'Aussehen', lookIntro: 'Rahmen, Unschärfe, Farbschicht und Zoom der Kacheln. Gilt für alle Besucher, kann im Zahnrad nicht umgestellt werden.',
+	gBorder: 'Rahmen', gBlur: 'Unschärfe', gLookPrev: 'Kleine Vorschau',
+	gLayer: 'Farbschicht', gHover: 'Beim Überfahren mit der Maus',
+	overlayColor: 'Schleier', overlayColorHelp: 'Farbe der Schicht, die über jedem Vorschaubild liegt. Standard: #4a4848 (dunkelgrau).',
+	overlayOpacity: 'Deckkraft Schleier', overlayOpacityHelp: '0 % = unsichtbar, 100 % = deckend. Standard: 65 %.',
+	hoverColor: 'Hover-Farbe', hoverColorHelp: 'Farbe der Schicht, wenn die Maus über dem Bild ist. Standard: #5190dd (blau).',
+	hoverOpacity: 'Deckkraft Hover', hoverOpacityHelp: '0 % = Bild ganz ohne Farbschicht, 100 % = deckend. Standard: 31 %.',
+	zoom: 'Zoom', zoomHelp: 'Wie stark das Bild beim Überfahren vergrößert wird. 1.15 = 15 % größer. Im Feld rechts kannst du einen eigenen Wert eintragen (z. B. 1.3); ist es leer, gilt die Auswahl.',
+	zoomOff: 'Aus',
+	duration: 'Dauer', durationHelp: 'Gilt gleichzeitig für Zoom, Scharfwerden und Farbwechsel. Im Feld rechts kannst du einen eigenen Wert in Sekunden eintragen (z. B. 0.8); ist es leer, gilt die Auswahl.',
+	borderWidth: 'Dicke', borderWidthHelp: 'Dicke jeder Linie – zwischen den Kacheln und am Rand gleich. 0 px = kein Rahmen. Im Feld rechts kannst du einen eigenen Wert eintragen (z. B. 3 oder 3px); ist es leer, gilt die Auswahl.',
+	borderStyle: 'Art', borderStyleHelp: '„Doppelt“ ist erst ab 6 px sichtbar. Gestrichelt und gepunktet können sich an den Kanten leicht überlagern.',
+	borderColor: 'Farbe', borderColorHelp: 'Auf das Farbfeld klicken öffnet den Farbwähler. Oder einen Wert eintragen, z. B. #ffffff oder rgba(255,255,255,0.5) für halbdurchsichtig.',
+	pickColor: 'Farbe wählen', ownValue: 'eigener Wert',
+	styleSolid: 'Durchgezogen', styleDashed: 'Gestrichelt', styleDotted: 'Gepunktet', styleDouble: 'Doppelt',
+	blur: 'Stärke', blurHelp: '0 = aus. Die Bilder sind unscharf und werden beim Überfahren mit der Maus scharf. Auf Handy und Tablet immer scharf. Im Feld rechts kannst du einen eigenen Wert eintragen; ist es leer, gilt der Regler.',
+	lookPrevHelp: 'Fahre mit der Maus über eine Kachel. Der dunkle Hintergrund entspricht der Galerie. Nur ein Eindruck – die echte Galerie siehst du nach dem Herunterladen.',
+	menuTitle: 'Menü & Fenster', menuIntro: 'Die Punkte in der Menüleiste. Reihenfolge per Maus ziehen oder mit den Pfeilen. Fenster wie „About“ öffnen beim Klick einen Bereich mit Text.',
+	addPanel: 'Neues Fenster', typePanel: 'Fenster', typeSettings: 'Zahnrad',
+	enabled: 'Sichtbar', mobile: 'Auf dem Handy',
+	display: 'Anzeige im Menü', displayHelp: 'Wie der Punkt in der Menüleiste erscheint.', dispText: 'Nur Text', dispBoth: 'Text + Icon', dispIcon: 'Nur Icon',
+	label: 'Beschriftung im Menü', labelHelp: 'Text des Menüpunkts. Bei „Nur Icon“ erscheint er als Hinweis beim Überfahren mit der Maus.',
+	icon: 'Icon', iconHelp: 'Auf „Icon wählen“ klicken und aus der Liste auswählen.', chooseIcon: 'Icon wählen',
+	panelTitle: 'Überschrift im Fenster', panelText: 'Text im Fenster', panelTextHelp: 'Zeilenumbrüche werden übernommen. HTML ist erlaubt, z. B. <a href="…">Link</a> oder <b>fett</b>.',
+	footer: 'Footer-Text zeigen', footerHelp: 'Der Text aus „Allgemein → Text im Footer“ unten im Fenster.',
+	social: 'Social-Icons zeigen', socialHelp: 'Die Icons aus dem Bereich „Social-Icons“.',
+	contactForm: 'Kontaktformular zeigen', contactFormHelp: 'Zweite Spalte mit Formular. Achtung: verschickt nichts.',
+	gearHelpCard: 'Öffnet das Einstellungsfenster für Besucher. Erscheint immer nur als Icon und ist auf dem Handy ausgeblendet.',
+	moveUp: 'Nach oben', moveDown: 'Nach unten', del: 'Löschen', edit: 'Bearbeiten',
+	gearTitle: 'Zahnrad', gearIntro: 'Was Besucher beim ersten Öffnen sehen. Ändert ein Besucher etwas im Zahnrad, merkt sich sein Browser das. Auf dem Handy gelten immer diese Voreinstellungen.',
+	gDefaults: 'Voreinstellungen', gSizes: 'Größe pro Darstellung', gGearMisc: 'Vollbild', gLabels: 'Beschriftungen im Zahnrad-Fenster',
+	defLayout: 'Darstellung', defLayoutHelp: 'Raster = gleich große, beschnittene Kacheln. Flickr-Art = gleich hohe Reihen, ganze Bilder. Pinterest-Art = gleich breite Spalten, ganze Bilder.',
+	sizesHelp: 'Jede Darstellung hat ihre eigene Größenstufe. Raster: Breite der Kacheln. Flickr-Art: Höhe der Reihen. Pinterest-Art: Breite der Spalten. Wie viele nebeneinander passen, rechnet die Seite selbst.',
+	defShape: 'Form der Kacheln (Raster)', defShapeHelp: 'Nur im Raster. „Original“ = wie im Original-Theme, Höhe hängt von der Fensterhöhe ab.',
+	defDate: 'Datumsformat', defDateHelp: 'Wie das Datum auf Kacheln und in der großen Ansicht erscheint.',
+	defTileText: 'Text auf Kacheln', defTileTextHelp: 'Titel und zweite Zeile auf den Kacheln.',
+	defPopupText: 'Text in großer Ansicht', defPopupTextHelp: 'Titel, zweite Zeile und Beschreibung unter dem großen Bild.',
+	defShuffle: 'Mischen', defShuffleHelp: 'Zufällige Reihenfolge, bei jedem Laden neu. Die Datums-Sortierung wird dann ignoriert.',
+	fullscreen: 'Vollbild-Knopf', fullscreenHelp: 'Wird automatisch ausgeblendet, wenn ein Gerät kein Vollbild kann.',
+	labelsHelp: 'Die Texte im Zahnrad-Fenster, z. B. für eine englische Seite.',
+	tiles: 'Raster', flickr: 'Flickr-Art', pinterest: 'Pinterest-Art', small: 'Klein', large: 'Groß', original: 'Original', on: 'An', off: 'Aus',
+	layoutsTitle: 'Darstellungen', layoutsIntro: 'Feineinstellungen. Normalerweise musst du hier nichts ändern.',
+	gStepPx: 'Pixelwerte der 4 Größenstufen', gPopup: 'Große Ansicht',
+	stepPxHelp: 'Jede Größenstufe steht für eine ungefähre Größe in Pixeln: im Raster die Breite einer Kachel, in der Flickr-Art die Höhe einer Reihe, in der Pinterest-Art die Breite einer Spalte. Beispiel: Auf einem 1920 px breiten Monitor ergibt Stufe 1 (160) etwa 12 Kacheln pro Reihe, Stufe 4 (420) etwa 4–5. Ist dir „Klein“ insgesamt zu klein, mach aus 160 z. B. 200.',
+	step: 'Stufe {n}',
+	capSpace: 'Platz für Text unter dem Bild (px)', capSpaceHelp: 'Nur bei Bildern, die Text haben. Bei langen Beschreibungen größer wählen.',
+	socialTitle: 'Social-Icons', socialIntro: 'Die Liste gilt für die ganze Seite. In welchen Fenstern sie erscheint, schaltest du unter „Menü & Fenster“ ein und aus.',
+	socialHeading: 'Überschrift', socialHeadingHelp: 'Steht über den Icons.', addSocial: 'Neues Icon', url: 'Link', urlHelp: 'Vollständige Adresse, z. B. https://instagram.com/deinname. „#“ = führt nirgendwo hin.',
+	formTitle: 'Kontaktformular', formIntro: 'Nur die Beschriftungen. Das Formular verschickt nichts – dafür bräuchte es einen Server.',
+	formHeading: 'Überschrift', formName: 'Feld Name', formEmail: 'Feld E-Mail', formMessage: 'Feld Nachricht', formSend: 'Knopf Senden', formReset: 'Knopf Zurücksetzen',
+	imagesTitle: 'Bilder', imagesIntro: 'Bilder in die Ordner legen, dann den Ordner „images“ hier hineinziehen oder auswählen. Die Liste wird daraus neu aufgebaut. Bereits eingetragene Texte bleiben erhalten.',
+	gFolders: 'Ordner und Dateinamen', gList: 'Bilderliste',
+	fulls: 'Ordner große Bilder', thumbs: 'Ordner Vorschaubilder', suffix: 'Endung Vorschaubild', ext: 'Dateiendung', extHelp: 'Gilt für alle Bilder. Groß-/Kleinschreibung muss exakt stimmen.',
+	folderHelp: 'Großes Bild: images/fulls/NAME.jpeg – Vorschaubild: images/thumbs/NAME_t.jpeg',
+	dropText: 'Ordner „images“ hierher ziehen', or: 'oder', chooseFolder: 'Ordner wählen',
+	sortByDate: 'Nach Datum sortieren', sortByDateHelp: 'An: Bilder mit Datum werden nach Datum sortiert (neuestes zuerst), Bilder ohne Datum bleiben an ihrem Platz. Aus: Es gilt genau die Reihenfolge dieser Liste.',
+	colFile: 'Datei', colTitle: 'Titel', colTitle2: 'Zweite Zeile', colDate: 'Datum', colDesc: 'Beschreibung',
+	datePh: '2026-12-13 / 13.12.2026', fromSettings: 'Aus settings.js', fromFolder: 'Aus Ordner eingelesen',
+	nImages: '{n} Bilder', nMissingThumb: '{n} Vorschaubild fehlt', nMissingThumbs: '{n} Vorschaubilder fehlen', allOk: 'Alle Vorschaubilder vorhanden',
+	missingThumb: 'Vorschaubild fehlt', badDate: 'Datum ungültig',
+	readTitle: 'Ordner eingelesen', readIntro: 'Die Bilderliste wurde mit dem Ordner abgeglichen. Bisherige Reihenfolge und Texte bleiben erhalten, neue Bilder stehen oben.',
+	readFound: '{n} Bilder gefunden', readNew: 'Neu hinzugekommen:', readRemoved: 'Entfernt (Datei nicht mehr vorhanden):', readMissing: 'Vorschaubild fehlt:', readIgnored: 'Ignoriert (andere Endung):', readKept: 'Texte von {n} Bildern übernommen.',
+	sumFound: 'Bilder gefunden', sumKept: 'bisherige Bilder (Texte und Reihenfolge übernommen)', sumNew: 'neu, oben eingefügt', sumRemoved: 'entfernt (Datei nicht mehr vorhanden)', sumMissing: 'ohne Vorschaubild', sumIgnored: 'ignoriert (andere Endung)',
+	showNames: 'Namen anzeigen',
+	ignoredHelp: 'Erwartet wird die Endung {ext} (Groß-/Kleinschreibung beachten). Bitte die Datei umbenennen und den Ordner erneut einlesen:',
+	missingHelp: 'Das große Bild ist da, das Vorschaubild fehlt. Erwartet im Ordner {dir}:',
+	ok: 'OK', cancel: 'Abbrechen', search: 'Suchen …', iconsFound: '{n} Icons',
+	famSolid: 'Solid', famRegular: 'Regular', famBrands: 'Marken',
+	confirmDelTitle: 'Fenster löschen?', confirmDelText: 'Das Fenster „{name}“ samt Inhalt wird aus dem Menü entfernt. Erst beim Herunterladen wird die settings.js geändert.',
+	confirmDelSocialTitle: 'Icon löschen?', confirmDelSocialText: 'Das Icon „{name}“ wird entfernt.',
+	toastTitle: 'settings.js wurde heruntergeladen', toastText: 'Datei aus „Downloads“ in den Galerie-Ordner verschieben und die alte settings.js ersetzen. Heißt sie „settings (1).js“, wieder in „settings.js“ umbenennen. Dann die Galerie neu laden.',
+	codeTitle: 'Code der settings.js', codeText: 'So sieht die Datei aus, die beim Herunterladen erzeugt wird.',
+	newPanelLabel: 'Neu', newPanelTitle: 'Überschrift', newPanelText: 'Dein Text …'
+},
+en: {
+	unsaved: 'Unsaved changes', openGallery: 'Open gallery', showCode: 'View code', download: 'Download settings.js',
+	dropHere: 'Drop the “images” folder here',
+	navGeneral: 'General', navLook: 'Look', navMenu: 'Menu & panels', navGear: 'Gear', navLayouts: 'Layouts', navSocial: 'Social icons', navForm: 'Contact form', navImages: 'Images',
+	completed: 'Some settings were missing in your settings.js. They were filled in with the default values – nothing changes in the gallery. Please download once and replace the old file.',
+	generalTitle: 'General', generalIntro: 'Name, titles and footer text. Visitors see this in the browser tab and in the menu bar.',
+	gProject: 'Project', gTitles: 'Titles', gFooter: 'Footer',
+	projectName: 'Project name', projectNameHelp: 'For reference in the code only, not shown anywhere.',
+	projectVersion: 'Version', projectVersionHelp: 'Filled in automatically.',
+	pageTitle: 'Browser tab title', pageTitleHelp: 'Shown in the tab and as the name when bookmarking.',
+	logoBold: 'Bar title – bold', logoBoldHelp: 'First, bold part of the title bottom left.',
+	logoNormal: 'Bar title – normal', logoNormalHelp: 'Second part, normal weight. May be empty.',
+	logoLink: 'Title link', logoLinkHelp: 'Where a click on the title leads. Usually index.html.',
+	footerName: 'Footer text', footerNameHelp: 'Shown at the bottom of the panels (About, Info …). Can be switched on/off per panel under “Menu & panels”.',
+	lookTitle: 'Look', lookIntro: 'Border, blur, colour layer and zoom of the tiles. Applies to all visitors, cannot be changed in the gear.',
+	gBorder: 'Border', gBlur: 'Blur', gLookPrev: 'Small preview',
+	gLayer: 'Colour layer', gHover: 'On mouse hover',
+	overlayColor: 'Overlay', overlayColorHelp: 'Colour of the layer above every thumbnail. Default: #4a4848 (dark grey).',
+	overlayOpacity: 'Overlay opacity', overlayOpacityHelp: '0 % = invisible, 100 % = solid. Default: 65 %.',
+	hoverColor: 'Hover colour', hoverColorHelp: 'Colour of the layer while the mouse is over the image. Default: #5190dd (blue).',
+	hoverOpacity: 'Hover opacity', hoverOpacityHelp: '0 % = no colour layer at all, 100 % = solid. Default: 31 %.',
+	zoom: 'Zoom', zoomHelp: 'How much the image is enlarged on hover. 1.15 = 15 % larger. In the field on the right you can enter your own value (e.g. 1.3); if empty, the selection applies.',
+	zoomOff: 'Off',
+	duration: 'Duration', durationHelp: 'Applies to zoom, sharpening and colour change at the same time. In the field on the right you can enter your own value in seconds (e.g. 0.8); if empty, the selection applies.',
+	borderWidth: 'Width', borderWidthHelp: 'Width of every line – same between tiles and at the edge. 0 px = no border. In the field on the right you can enter your own value (e.g. 3 or 3px); if empty, the selection applies.',
+	borderStyle: 'Style', borderStyleHelp: '“Double” is visible from 6 px. Dashed and dotted may overlap slightly at the edges.',
+	borderColor: 'Colour', borderColorHelp: 'Clicking the colour box opens the colour picker. Or enter a value, e.g. #ffffff or rgba(255,255,255,0.5) for semi-transparent.',
+	pickColor: 'Pick colour', ownValue: 'own value',
+	styleSolid: 'Solid', styleDashed: 'Dashed', styleDotted: 'Dotted', styleDouble: 'Double',
+	blur: 'Strength', blurHelp: '0 = off. Images are blurred and become sharp on mouse hover. Always sharp on phones and tablets. In the field on the right you can enter your own value; if empty, the slider applies.',
+	lookPrevHelp: 'Hover over a tile. The dark background matches the gallery. Just an impression – you see the real gallery after downloading.',
+	menuTitle: 'Menu & panels', menuIntro: 'The items in the menu bar. Drag to reorder or use the arrows. Panels like “About” open an area with text on click.',
+	addPanel: 'New panel', typePanel: 'Panel', typeSettings: 'Gear',
+	enabled: 'Visible', mobile: 'On phones',
+	display: 'Menu display', displayHelp: 'How the item appears in the menu bar.', dispText: 'Text only', dispBoth: 'Text + icon', dispIcon: 'Icon only',
+	label: 'Menu label', labelHelp: 'Text of the menu item. With “Icon only” it appears as a tooltip on mouse hover.',
+	icon: 'Icon', iconHelp: 'Click “Choose icon” and pick from the list.', chooseIcon: 'Choose icon',
+	panelTitle: 'Panel heading', panelText: 'Panel text', panelTextHelp: 'Line breaks are kept. HTML is allowed, e.g. <a href="…">link</a> or <b>bold</b>.',
+	footer: 'Show footer text', footerHelp: 'The text from “General → Footer text” at the bottom of the panel.',
+	social: 'Show social icons', socialHelp: 'The icons from the “Social icons” section.',
+	contactForm: 'Show contact form', contactFormHelp: 'Second column with a form. Note: it does not send anything.',
+	gearHelpCard: 'Opens the settings panel for visitors. Always shown as an icon only and hidden on phones.',
+	moveUp: 'Move up', moveDown: 'Move down', del: 'Delete', edit: 'Edit',
+	gearTitle: 'Gear', gearIntro: 'What visitors see on their first visit. If a visitor changes something in the gear, their browser remembers it. On phones these defaults always apply.',
+	gDefaults: 'Defaults', gSizes: 'Size per layout', gGearMisc: 'Fullscreen', gLabels: 'Labels in the gear panel',
+	defLayout: 'Layout', defLayoutHelp: 'Grid = equal, cropped tiles. Flickr style = rows of equal height, whole images. Pinterest style = columns of equal width, whole images.',
+	sizesHelp: 'Each layout has its own size step. Grid: width of the tiles. Flickr style: height of the rows. Pinterest style: width of the columns. How many fit side by side is calculated by the page.',
+	defShape: 'Tile shape (grid)', defShapeHelp: 'Grid only. “Original” = like the original theme, height depends on the window height.',
+	defDate: 'Date format', defDateHelp: 'How the date appears on tiles and in the large view.',
+	defTileText: 'Text on tiles', defTileTextHelp: 'Title and second line on the tiles.',
+	defPopupText: 'Text in large view', defPopupTextHelp: 'Title, second line and description below the large image.',
+	defShuffle: 'Shuffle', defShuffleHelp: 'Random order, new on every load. Date sorting is ignored then.',
+	fullscreen: 'Fullscreen button', fullscreenHelp: 'Hidden automatically if a device cannot do fullscreen.',
+	labelsHelp: 'The texts in the gear panel, e.g. for an English site.',
+	tiles: 'Grid', flickr: 'Flickr style', pinterest: 'Pinterest style', small: 'Small', large: 'Large', original: 'Original', on: 'On', off: 'Off',
+	layoutsTitle: 'Layouts', layoutsIntro: 'Fine-tuning. Usually you do not need to change anything here.',
+	gStepPx: 'Pixel values of the 4 size steps', gPopup: 'Large view',
+	stepPxHelp: 'Each size step stands for an approximate size in pixels: in the grid the width of a tile, in Flickr style the height of a row, in Pinterest style the width of a column. Example: on a 1920 px wide monitor step 1 (160) gives about 12 tiles per row, step 4 (420) about 4–5. If “small” is too small overall, change 160 to e.g. 200.',
+	step: 'Step {n}',
+	capSpace: 'Room for text below the image (px)', capSpaceHelp: 'Only for images that have text. Increase for long descriptions.',
+	socialTitle: 'Social icons', socialIntro: 'The list applies to the whole site. In which panels it appears is switched on and off under “Menu & panels”.',
+	socialHeading: 'Heading', socialHeadingHelp: 'Shown above the icons.', addSocial: 'New icon', url: 'Link', urlHelp: 'Full address, e.g. https://instagram.com/yourname. “#” = goes nowhere.',
+	formTitle: 'Contact form', formIntro: 'Labels only. The form does not send anything – that would need a server.',
+	formHeading: 'Heading', formName: 'Name field', formEmail: 'Email field', formMessage: 'Message field', formSend: 'Send button', formReset: 'Reset button',
+	imagesTitle: 'Images', imagesIntro: 'Put images into the folders, then drag the “images” folder in here or choose it. The list is rebuilt from it. Texts already entered are kept.',
+	gFolders: 'Folders and file names', gList: 'Image list',
+	fulls: 'Full images folder', thumbs: 'Thumbnails folder', suffix: 'Thumbnail suffix', ext: 'File extension', extHelp: 'Applies to all images. Upper/lower case must match exactly.',
+	folderHelp: 'Full image: images/fulls/NAME.jpeg – thumbnail: images/thumbs/NAME_t.jpeg',
+	dropText: 'Drag the “images” folder here', or: 'or', chooseFolder: 'Choose folder',
+	sortByDate: 'Sort by date', sortByDateHelp: 'On: images with a date are sorted by date (newest first), images without a date keep their place. Off: exactly the order of this list applies.',
+	colFile: 'File', colTitle: 'Title', colTitle2: 'Second line', colDate: 'Date', colDesc: 'Description',
+	datePh: '2026-12-13 / 13.12.2026', fromSettings: 'From settings.js', fromFolder: 'Read from folder',
+	nImages: '{n} images', nMissingThumb: '{n} thumbnail missing', nMissingThumbs: '{n} thumbnails missing', allOk: 'All thumbnails present',
+	missingThumb: 'Thumbnail missing', badDate: 'Invalid date',
+	readTitle: 'Folder read', readIntro: 'The image list was matched with the folder. Previous order and texts are kept, new images are at the top.',
+	readFound: '{n} images found', readNew: 'Newly added:', readRemoved: 'Removed (file no longer exists):', readMissing: 'Thumbnail missing:', readIgnored: 'Ignored (other extension):', readKept: 'Texts of {n} images kept.',
+	sumFound: 'images found', sumKept: 'existing images (texts and order kept)', sumNew: 'new, inserted at the top', sumRemoved: 'removed (file no longer exists)', sumMissing: 'without thumbnail', sumIgnored: 'ignored (other extension)',
+	showNames: 'Show names',
+	ignoredHelp: 'The extension {ext} is expected (upper/lower case matters). Please rename the file and read the folder again:',
+	missingHelp: 'The full image is there, the thumbnail is missing. Expected in the folder {dir}:',
+	ok: 'OK', cancel: 'Cancel', search: 'Search …', iconsFound: '{n} icons',
+	famSolid: 'Solid', famRegular: 'Regular', famBrands: 'Brands',
+	confirmDelTitle: 'Delete panel?', confirmDelText: 'The panel “{name}” and its content will be removed from the menu. settings.js only changes when you download.',
+	confirmDelSocialTitle: 'Delete icon?', confirmDelSocialText: 'The icon “{name}” will be removed.',
+	toastTitle: 'settings.js downloaded', toastText: 'Move the file from “Downloads” into the gallery folder and replace the old settings.js. If it is called “settings (1).js”, rename it back to “settings.js”. Then reload the gallery.',
+	codeTitle: 'settings.js code', codeText: 'This is the file that will be created on download.',
+	newPanelLabel: 'New', newPanelTitle: 'Heading', newPanelText: 'Your text …'
+}
+};
+
+/* =============================================================================
+   DE: ZUSTAND + VERVOLLSTÄNDIGEN.
+       Fehlt in der geladenen settings.js eine Einstellung (z. B. von Hand
+       gelöscht), wird sie mit dem Standardwert ergänzt und ein Hinweis gezeigt.
+   EN: STATE + COMPLETION.
+       If a setting is missing in the loaded settings.js (e.g. deleted by
+       hand), it is filled with the default value and a note is shown.
+   ============================================================================= */
+var S = JSON.parse(JSON.stringify(window.SITE || {}));
+var completed = false;
+(function normalize() {
+	S.project = S.project || {};
+	if (!S.project.name) S.project.name = 'Multiverse by TestDesk';
+	var D = (S.settings = S.settings || {}).defaults = S.settings.defaults || {};
+	var L = S.layouts = S.layouts || {};
+	if (typeof D.size !== 'object' || !D.size) D.size = { tiles: 4, flickr: 3, pinterest: 4 };
+	['tiles:4', 'flickr:3', 'pinterest:4'].forEach(function(kv) { var p = kv.split(':'); if (!D.size[p[0]]) D.size[p[0]] = +p[1]; });
+	if (!D.shape) D.shape = 'original';
+	['layout:tiles', 'dateFormat:dash'].forEach(function(kv) { var p = kv.split(':'); if (!D[p[0]]) D[p[0]] = p[1]; });
+	['tileText', 'popupText'].forEach(function(k) { if (D[k] === undefined) D[k] = true; });
+	if (D.shuffle === undefined) D.shuffle = false;
+	if (S.settings.fullscreen === undefined) S.settings.fullscreen = true;
+	var lb = S.settings.labels = S.settings.labels || {};
+	var defLabels = { title: 'Einstellungen', layout: 'Darstellung', tiles: 'Raster', flickr: 'Flickr-Art', pinterest: 'Pinterest-Art', size: 'Größe', small: 'Klein', large: 'Groß', shape: 'Form', original: 'Original', date: 'Datum', dash: '2026-12-13', dot: '13.12.2026', tileText: 'Text auf Kacheln', popupText: 'Text in großer Ansicht', on: 'An', off: 'Aus', shuffle: 'Mischen', reshuffle: 'Neu mischen', fullscreen: 'Vollbild' };
+	var newLabels = {}; Object.keys(defLabels).forEach(function(k) { newLabels[k] = lb[k] !== undefined ? lb[k] : defLabels[k]; }); S.settings.labels = newLabels;
+	S.layouts = { sizes: (L.sizes && L.sizes.length === 4) ? L.sizes : [160, 240, 320, 420], captionSpace: L.captionSpace || 140 };
+	(S.menu = S.menu || []).forEach(function(m) {
+		if (m.type === 'panel') { if (!m.display) m.display = 'both'; if (m.footer === undefined) m.footer = true; }
+	});
+	S.gallery = S.gallery || {}; if (S.gallery.sortByDate === undefined) S.gallery.sortByDate = true;
+	// DE: Aussehen-Werte in fester Reihenfolge, fehlende mit Standardwerten.
+	// EN: Look values in a fixed order, missing ones with default values.
+	var defStyle = { borderWidth: '0px', borderStyle: 'solid', borderColor: '#ffffff', blur: 4, overlayColor: '#4a4848', overlayOpacity: 65, hoverColor: '#5190dd', hoverOpacity: 31, zoom: 1.15, duration: 0.4 };
+	var st = S.style || {}, ns = {};
+	Object.keys(defStyle).forEach(function(k) { ns[k] = st[k] !== undefined ? st[k] : defStyle[k]; });
+	Object.keys(st).forEach(function(k) { if (ns[k] === undefined) ns[k] = st[k]; });
+	S.style = ns;
+	S.social = S.social || []; S.images = S.images || []; S.contactForm = S.contactForm || {};
+	// DE: Vergleich mit der geladenen Datei (ohne Versionsnummer): wurde etwas ergänzt?
+	// EN: Compare with the loaded file (without version number): was anything added?
+	if (window.SITE) {
+		var a = JSON.parse(JSON.stringify(window.SITE)), b = JSON.parse(JSON.stringify(S));
+		if (a.project) delete a.project.version; delete b.project.version;
+		completed = JSON.stringify(sortKeys(a)) !== JSON.stringify(sortKeys(b));
+	}
+	S.project.version = BUILDER_VERSION;
+	function sortKeys(o) {
+		if (Array.isArray(o)) return o.map(sortKeys);
+		if (o && typeof o === 'object') { var r = {}; Object.keys(o).sort().forEach(function(k) { r[k] = sortKeys(o[k]); }); return r; }
+		return o;
+	}
+})();
+
+var lang = 'de', page = 'general', dirty = completed;
+var imgSource = 'settings', thumbURL = {}, missingThumb = {};
+
+function t(k, vars) { var s = (T[lang][k] !== undefined ? T[lang][k] : k); if (vars) for (var v in vars) s = s.replace('{' + v + '}', vars[v]); return s; }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function get(path) { return path.split('.').reduce(function(o, k) { return o == null ? undefined : o[k]; }, S); }
+function set(path, val) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = val; markDirty(); }
+function markDirty() { dirty = true; var d = document.getElementById('dirty'); if (d) d.classList.add('on'); }
+
+/* DE: Icon-Klasse aus gespeichertem Wert ("fa-x", "regular fa-x", "brands fa-x").
+   EN: Icon class from stored value ("fa-x", "regular fa-x", "brands fa-x"). */
+var FAMCLS = { solid: 'fas', regular: 'far', brands: 'fab' };
+function iconParts(val, defFam) { var p = String(val || '').trim().split(/\s+/); var fam = (p.length > 1 && FAMCLS[p[0]]) ? p.shift() : defFam; return { fam: fam, name: p.join(' ') }; }
+function iconClass(val, defFam) { var x = iconParts(val, defFam); return FAMCLS[x.fam] + ' ' + x.name; }
+
+/* ---------- Bausteine / building blocks ---------- */
+function field(labelKey, control, helpKey, codeName) {
+	return '<div class="field"><label>' + t(labelKey) + (codeName ? '<span class="code">' + codeName + '</span>' : '') + '</label><div>' + control + (helpKey ? '<div class="help">' + esc(t(helpKey)) + '</div>' : '') + '</div></div>';
+}
+function txt(path, ph, cls) { return '<input type="text"' + (cls ? ' class="' + cls + '"' : '') + ' data-path="' + path + '" value="' + esc(get(path)) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>'; }
+function num(path) { return '<input type="number" data-path="' + path + '" data-num="1" value="' + esc(get(path)) + '">'; }
+function sw(path) { var v = !!get(path); return '<div class="row"><label class="switch"><input type="checkbox" data-path="' + path + '"' + (v ? ' checked' : '') + '><span></span></label><span class="switch-label">' + (v ? t('on') : t('off')) + '</span></div>'; }
+function seg(path, opts, extraCls) { var v = get(path); return '<div class="seg' + (extraCls ? ' ' + extraCls : '') + '" data-seg="' + path + '">' + opts.map(function(o) { return '<button type="button" data-v="' + o[0] + '"' + (String(v) === String(o[0]) ? ' class="active"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; }
+function group(titleKey, inner) { return '<div class="group">' + (titleKey ? '<h3>' + t(titleKey) + '</h3>' : '') + inner + '</div>'; }
+function head(titleKey, introKey) { return (completed ? '<div class="banner"><i class="fas fa-info-circle"></i><div>' + esc(t('completed')) + '</div></div>' : '') + '<h2>' + t(titleKey) + '</h2><p class="intro">' + esc(t(introKey)) + '</p>'; }
+function sizeButtons(path) {
+	return seg(path, [1, 2, 3, 4].map(function(n) { return [n, '<i class="sq" style="width:' + (4 + n * 3) + 'px;height:' + (4 + n * 3) + 'px"></i>']; })) +
+		'<span class="or-label" style="margin-left:10px">' + t('small') + ' → ' + t('large') + '</span>';
+}
+var SHAPES = ['original', '1:1', '4:3', '3:2', '16:9', '3:4', '2:3', '9:16'];
+function shapeIcon(sh) { var p = sh.split(':'); if (p.length < 2) return '<i class="shape-ic" style="width:16px;height:12px;border-style:dashed"></i>'; var r = p[0] / p[1], w, h; if (r >= 1) { w = 18; h = Math.round(18 / r); } else { h = 18; w = Math.round(18 * r); } return '<i class="shape-ic" style="width:' + w + 'px;height:' + h + 'px"></i>'; }
+
+/* =============================================================================
+   DE: SEITEN. / EN: PAGES.
+   ============================================================================= */
+var PAGES = [
+	['general', 'fa-sliders-h', 'navGeneral'], ['look', 'fa-border-style', 'navLook'], ['menu', 'fa-bars', 'navMenu'],
+	['gear', 'fa-cog', 'navGear'], ['layouts', 'fa-th-large', 'navLayouts'], ['social', 'fa-share-alt', 'navSocial'],
+	['form', 'fa-envelope', 'navForm'], ['images', 'fa-images', 'navImages']
+];
+
+function pageGeneral() {
+	return head('generalTitle', 'generalIntro') +
+		group('gProject', field('projectName', txt('project.name'), 'projectNameHelp', 'project.name') +
+			field('projectVersion', '<input type="text" value="' + esc(get('project.version')) + '" disabled>', 'projectVersionHelp', 'project.version')) +
+		group('gTitles', field('pageTitle', txt('pageTitle'), 'pageTitleHelp', 'pageTitle') +
+			field('logoBold', txt('logo.bold'), 'logoBoldHelp', 'logo.bold') +
+			field('logoNormal', txt('logo.normal'), 'logoNormalHelp', 'logo.normal') +
+			field('logoLink', txt('logo.link'), 'logoLinkHelp', 'logo.link')) +
+		group('gFooter', field('footerName', txt('footerName'), 'footerNameHelp', 'footerName'));
+}
+
+/* DE: Aussehen. Dicke/Stärke: Auswahl ODER eigener Wert im Feld daneben.
+   EN: Look. Width/strength: selection OR own value in the field next to it. */
+var PRESET_W = ['0px', '2px', '4px', '6px', '8px', '10px'];
+function pageLook() {
+	var bw = String(get('style.borderWidth')), isPreset = PRESET_W.indexOf(bw) >= 0;
+	var color = String(get('style.borderColor') || '#ffffff');
+	var hex = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffffff';
+	var blur = get('style.blur'), blurN = parseFloat(blur) || 0, blurPreset = String(blur) === String(Math.round(blurN)) && blurN >= 0 && blurN <= 10;
+	return head('lookTitle', 'lookIntro') +
+		group('gBorder',
+			field('borderWidth', '<div class="row">' + seg('style.borderWidth', PRESET_W.map(function(v) { return [v, v.replace('px', ' px')]; })) +
+				'<span class="or-label">' + t('or') + '</span><input type="text" class="mini" id="bwOwn" placeholder="' + t('ownValue') + '" value="' + (isPreset ? '' : esc(bw)) + '"></div>', 'borderWidthHelp', 'style.borderWidth') +
+			field('borderStyle', seg('style.borderStyle', [['solid', t('styleSolid')], ['dashed', t('styleDashed')], ['dotted', t('styleDotted')], ['double', t('styleDouble')]]), 'borderStyleHelp', 'style.borderStyle') +
+			field('borderColor', '<div class="row colorrow"><label class="pick"><input type="color" id="colorPick" class="swatch" value="' + hex + '"><span><i class="fas fa-eye-dropper"></i> ' + t('pickColor') + '</span></label>' +
+				'<input type="text" data-path="style.borderColor" value="' + esc(color) + '" style="max-width:230px">' +
+				'<span class="quick">' + ['#ffffff', '#000000', '#808080', '#2f6fd0'].map(function(c) { return '<button type="button" data-quick="' + c + '" title="' + c + '" style="background:' + c + '"></button>'; }).join('') + '</span></div>', 'borderColorHelp', 'style.borderColor')) +
+		group('gBlur', field('blur', '<div class="row"><input type="range" min="0" max="10" step="1" id="blurRange" value="' + Math.min(10, blurN) + '"><span id="blurVal" style="min-width:30px">' + (blurPreset ? blurN : '') + '</span>' +
+			'<span class="or-label">' + t('or') + '</span><input type="text" class="mini" id="blurOwn" placeholder="' + t('ownValue') + '" value="' + (blurPreset ? '' : esc(blur)) + '"></div>', 'blurHelp', 'style.blur')) +
+		group('gLayer',
+			field('overlayColor', colorField('style.overlayColor', '#4a4848', ['#4a4848', '#000000', '#242629', '#ffffff']), 'overlayColorHelp', 'style.overlayColor') +
+			field('overlayOpacity', opacField('style.overlayOpacity'), 'overlayOpacityHelp', 'style.overlayOpacity') +
+			field('hoverColor', colorField('style.hoverColor', '#5190dd', ['#5190dd', '#2f6fd0', '#d0402f', '#ffffff']), 'hoverColorHelp', 'style.hoverColor') +
+			field('hoverOpacity', opacField('style.hoverOpacity'), 'hoverOpacityHelp', 'style.hoverOpacity')) +
+		group('gHover',
+			field('zoom', presetOwn('style.zoom', [[1, t('zoomOff')], [1.05, '1.05'], [1.1, '1.10'], [1.15, '1.15'], [1.2, '1.20']]), 'zoomHelp', 'style.zoom') +
+			field('duration', presetOwn('style.duration', [[0.2, '0,2 s'], [0.4, '0,4 s'], [0.6, '0,6 s'], [1, '1,0 s']]), 'durationHelp', 'style.duration')) +
+		'<div class="group sticky-prev"><h3>' + t('gLookPrev') + '</h3><div class="lookprev" id="lookprev">' + [0, 1, 2, 3].map(function(i) {
+			var hues = ['#c0563f,#3b2a5a', '#e2a23b,#2f5a2a', '#4a8fd1,#2a2f5a', '#8c4ad1,#5a2a3b'][i];
+			return '<div class="t"><div class="img" style="background:linear-gradient(135deg,' + hues + ')"></div></div>';
+		}).join('') + '</div><div class="help">' + esc(t('lookPrevHelp')) + '</div></div>';
+}
+
+/* DE: Bausteine für Farbe, Deckkraft und Auswahl + eigener Wert.
+   EN: building blocks for colour, opacity and selection + own value. */
+function colorField(path, def, quick) {
+	var c = String(get(path) || def), hex = /^#[0-9a-f]{6}$/i.test(c) ? c : def;
+	return '<div class="row colorrow"><label class="pick"><input type="color" class="swatch" data-colorfor="' + path + '" value="' + hex + '"><span><i class="fas fa-eye-dropper"></i> ' + t('pickColor') + '</span></label>' +
+		'<input type="text" data-path="' + path + '" value="' + esc(c) + '" style="max-width:130px">' +
+		'<span class="quick">' + quick.map(function(q) { return '<button type="button" data-quick="' + q + '" data-qpath="' + path + '" title="' + q + '" style="background:' + q + '"></button>'; }).join('') + '</span></div>';
+}
+function opacField(path) {
+	var v = Math.max(0, Math.min(100, parseFloat(get(path)) || 0));
+	return '<div class="opac"><input type="range" min="0" max="100" step="1" data-path="' + path + '" data-num="1" value="' + v + '"><span class="val" data-show="' + path + '">' + v + ' %</span></div>';
+}
+function presetOwn(path, opts) {
+	var v = parseFloat(get(path)), isPreset = opts.some(function(o) { return o[0] === v; });
+	return '<div class="row">' + seg(path, opts) + '<span class="or-label">' + t('or') + '</span><input type="text" class="mini" data-own="' + path + '" placeholder="' + t('ownValue') + '" value="' + (isPreset || isNaN(v) ? '' : esc(get(path))) + '"></div>';
+}
+var OWN_DEF = { 'style.zoom': 1.15, 'style.duration': 0.4 };
+function hexA(hex, pct) {
+	var h = String(hex || '').trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+	if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+	var a = parseFloat(pct); if (isNaN(a)) a = 100; a = Math.max(0, Math.min(100, a)) / 100;
+	return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+}
+function applyLookPreview() {
+	var el = document.getElementById('lookprev'); if (!el) return;
+	var bwRaw = String(get('style.borderWidth')).trim(); if (/^\d+(\.\d+)?$/.test(bwRaw)) bwRaw += 'px';
+	var bw = parseFloat(bwRaw) || 0, st = get('style.borderStyle') || 'solid', c = get('style.borderColor') || '#fff', b = parseFloat(get('style.blur')) || 0;
+	[].forEach.call(el.querySelectorAll('.t'), function(tile) {
+		tile.style.outline = (bw / 2) + 'px ' + st + ' ' + c;
+		tile.querySelector('.img').style.filter = 'blur(' + b + 'px)';
+		tile.querySelector('.img').style.transform = 'scale(' + (1 + b * 0.015) + ')';
+	});
+	var ov = hexA(get('style.overlayColor'), get('style.overlayOpacity')), hv = hexA(get('style.hoverColor'), get('style.hoverOpacity'));
+	var z = parseFloat(get('style.zoom')); if (isNaN(z)) z = 1.15;
+	var d = parseFloat(get('style.duration')); if (isNaN(d)) d = 0.4;
+	if (ov) el.style.setProperty('--ov', ov);
+	if (hv) el.style.setProperty('--hv', hv);
+	el.style.setProperty('--zh', String(Math.max(z, 1 + b * 0.015)));
+	el.style.setProperty('--d', Math.max(0, d) + 's');
+	var old = el.querySelector('style'); if (old) old.remove();
+	var s = document.createElement('style');
+	s.textContent = '#lookprev{padding:' + (10 + bw / 2) + 'px}#lookprev .t::before{border:' + (bw / 2) + 'px ' + st + ' ' + c + '}';
+	el.appendChild(s);
+}
+
+function iconField(path, defFam) {
+	var v = get(path);
+	return '<div class="row icon-btn"><span class="icon-prev"><i class="' + esc(iconClass(v, defFam)) + '"></i></span>' +
+		'<button class="btn" data-act="pickIcon" data-path="' + path + '" data-fam="' + defFam + '"><i class="fas fa-th"></i>' + t('chooseIcon') + '</button>' +
+		'<span class="code" style="font-family:Menlo,Consolas,monospace;font-size:12px;color:var(--muted)">' + esc(v) + '</span></div>';
+}
+
+function pageMenu() {
+	var html = head('menuTitle', 'menuIntro') + '<div id="menuList">';
+	S.menu.forEach(function(m, i) {
+		var isPanel = m.type === 'panel';
+		var name = isPanel ? (m.label || '—') : t('typeSettings');
+		html += '<div class="card' + (m.enabled ? '' : ' off') + '" draggable="true" data-menu="' + i + '">' +
+			'<div class="card-head"><i class="fas fa-grip-vertical grip"></i>' +
+			'<div class="ic"><i class="' + esc(iconClass(m.icon, 'solid')) + '"></i></div>' +
+			'<span class="name">' + esc(name) + '</span><span class="badge">' + t(isPanel ? 'typePanel' : 'typeSettings') + '</span>' +
+			'<div class="tools">' +
+				'<label class="switch" title="' + t('enabled') + '"><input type="checkbox" data-path="menu.' + i + '.enabled"' + (m.enabled ? ' checked' : '') + '><span></span></label><span class="switch-label" style="margin-right:10px">' + t('enabled') + '</span>' +
+				'<button class="btn icon small" data-act="menuUp" data-i="' + i + '" title="' + t('moveUp') + '"><i class="fas fa-arrow-up"></i></button>' +
+				'<button class="btn icon small" data-act="menuDown" data-i="' + i + '" title="' + t('moveDown') + '"><i class="fas fa-arrow-down"></i></button>' +
+				(isPanel ? '<button class="btn icon small danger" data-act="menuDel" data-i="' + i + '" title="' + t('del') + '"><i class="fas fa-trash-alt"></i></button>' : '') +
+			'</div></div><div class="card-body">';
+		if (isPanel) {
+			html += field('label', txt('menu.' + i + '.label'), 'labelHelp') +
+				field('display', seg('menu.' + i + '.display', [['text', t('dispText')], ['both', t('dispBoth')], ['icon', t('dispIcon')]]), 'displayHelp') +
+				(m.display !== 'text' ? field('icon', iconField('menu.' + i + '.icon', 'solid'), 'iconHelp') : '') +
+				field('mobile', sw('menu.' + i + '.mobile'), null) +
+				field('panelTitle', txt('menu.' + i + '.title'), null) +
+				field('panelText', '<textarea data-path="menu.' + i + '.text" data-br="1" rows="4">' + esc(String(m.text || '').replace(/<br\s*\/?>\n?/g, '\n')) + '</textarea>', 'panelTextHelp') +
+				field('footer', sw('menu.' + i + '.footer'), 'footerHelp') +
+				field('social', sw('menu.' + i + '.social'), 'socialHelp') +
+				field('contactForm', sw('menu.' + i + '.contactForm'), 'contactFormHelp');
+		} else {
+			html += field('icon', iconField('menu.' + i + '.icon', 'solid'), 'iconHelp') + '<div class="help" style="padding:4px 0 2px 0">' + esc(t('gearHelpCard')) + '</div>';
+		}
+		html += '</div></div>';
+	});
+	return html + '</div><button class="btn" data-act="menuAdd"><i class="fas fa-plus"></i>' + t('addPanel') + '</button>';
+}
+
+function pageGear() {
+	var L = S.settings.labels, keys = Object.keys(L);
+	return head('gearTitle', 'gearIntro') +
+		group('gDefaults',
+			field('defLayout', seg('settings.defaults.layout', [['tiles', t('tiles')], ['flickr', t('flickr')], ['pinterest', t('pinterest')]]), 'defLayoutHelp', 'layout') +
+			field('defShape', seg('settings.defaults.shape', SHAPES.map(function(sh) { return [sh, shapeIcon(sh) + (sh === 'original' ? t('original') : sh)]; }), 'shapes'), 'defShapeHelp', 'shape') +
+			field('defDate', seg('settings.defaults.dateFormat', [['dash', '2026-12-13'], ['dot', '13.12.2026']]), 'defDateHelp', 'dateFormat') +
+			field('defTileText', sw('settings.defaults.tileText'), 'defTileTextHelp', 'tileText') +
+			field('defPopupText', sw('settings.defaults.popupText'), 'defPopupTextHelp', 'popupText') +
+			field('defShuffle', sw('settings.defaults.shuffle'), 'defShuffleHelp', 'shuffle')) +
+		group('gSizes', '<div class="help" style="margin:0 0 10px 0">' + esc(t('sizesHelp')) + '</div>' +
+			['tiles', 'flickr', 'pinterest'].map(function(l) { return '<div class="sizes-row"><span class="lname">' + t(l) + '</span>' + sizeButtons('settings.defaults.size.' + l) + '</div>'; }).join('')) +
+		group('gGearMisc', field('fullscreen', sw('settings.fullscreen'), 'fullscreenHelp', 'settings.fullscreen')) +
+		group('gLabels', '<div class="help" style="margin:0 0 12px 0">' + esc(t('labelsHelp')) + '</div><div class="labels-grid">' +
+			keys.map(function(k) { return '<div><label>' + k + '</label>' + txt('settings.labels.' + k) + '</div>'; }).join('') + '</div>');
+}
+
+function pageLayouts() {
+	return head('layoutsTitle', 'layoutsIntro') +
+		group('gStepPx', '<div class="help" style="margin:0 0 12px 0">' + esc(t('stepPxHelp')) + '</div>' +
+			[0, 1, 2, 3].map(function(i) { return field('step', num('layouts.sizes.' + i), null).replace(t('step'), t('step', { n: i + 1 }) + (i === 0 ? ' · ' + t('small') : i === 3 ? ' · ' + t('large') : '')); }).join('')) +
+		group('gPopup', field('capSpace', num('layouts.captionSpace'), 'capSpaceHelp', 'captionSpace'));
+}
+
+function pageSocial() {
+	var html = head('socialTitle', 'socialIntro') + group(null, field('socialHeading', txt('socialTitle'), 'socialHeadingHelp', 'socialTitle')) + '<div id="socialList">';
+	S.social.forEach(function(s, i) {
+		html += '<div class="card' + (s.enabled ? '' : ' off') + '" draggable="true" data-social="' + i + '"><div class="card-head"><i class="fas fa-grip-vertical grip"></i>' +
+			'<div class="ic"><i class="' + esc(iconClass(s.icon, 'brands')) + '"></i></div><span class="name">' + esc(s.label) + '</span>' +
+			'<div style="flex:1;max-width:420px">' + txt('social.' + i + '.url', 'https://…') + '</div>' +
+			'<div class="tools"><label class="switch"><input type="checkbox" data-path="social.' + i + '.enabled"' + (s.enabled ? ' checked' : '') + '><span></span></label>' +
+			'<button class="btn icon small" data-act="socialEdit" data-i="' + i + '" title="' + t('edit') + '"><i class="fas fa-pen"></i></button>' +
+			'<button class="btn icon small danger" data-act="socialDel" data-i="' + i + '" title="' + t('del') + '"><i class="fas fa-trash-alt"></i></button></div></div></div>';
+	});
+	return html + '</div><div class="help" style="margin-bottom:12px">' + esc(t('urlHelp')) + '</div><button class="btn" data-act="socialAdd"><i class="fas fa-plus"></i>' + t('addSocial') + '</button>';
+}
+
+function pageForm() {
+	return head('formTitle', 'formIntro') + group(null,
+		field('formHeading', txt('contactForm.title'), null, 'title') + field('formName', txt('contactForm.name'), null, 'name') +
+		field('formEmail', txt('contactForm.email'), null, 'email') + field('formMessage', txt('contactForm.message'), null, 'message') +
+		field('formSend', txt('contactForm.sendButton'), null, 'sendButton') + field('formReset', txt('contactForm.resetButton'), null, 'resetButton'));
+}
+
+/* ---------- Bilder / images ---------- */
+function parseDate(raw) {
+	if (!raw) return null; var s = String(raw).trim(), r, y, m, d;
+	if ((r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) { y = +r[1]; m = +r[2]; d = +r[3]; }
+	else if ((r = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s))) { d = +r[1]; m = +r[2]; y = +r[3]; } else return false;
+	var x = new Date(y, m - 1, d); return (x.getFullYear() === y && x.getMonth() === m - 1 && x.getDate() === d);
+}
+function thumbSrc(file) { if (thumbURL[file]) return thumbURL[file]; var g = S.gallery; return g.thumbsFolder + file + g.thumbSuffix + g.extension; }
+function pageImages() {
+	var imgs = S.images, nMiss = Object.keys(missingThumb).length;
+	var html = head('imagesTitle', 'imagesIntro') +
+		group('gFolders', field('fulls', txt('gallery.fullsFolder'), null, 'fullsFolder') + field('thumbs', txt('gallery.thumbsFolder'), null, 'thumbsFolder') +
+			field('suffix', txt('gallery.thumbSuffix'), null, 'thumbSuffix') + field('ext', txt('gallery.extension'), 'extHelp', 'extension') +
+			'<div class="help" style="margin-top:6px">' + esc(t('folderHelp')) + '</div>') +
+		'<div class="drop" id="dropzone"><i class="fas fa-folder-open"></i>' + t('dropText') + '<div class="or">' + t('or') + '</div>' +
+			'<label class="btn"><i class="fas fa-folder"></i>' + t('chooseFolder') + '<input type="file" id="folderInput" webkitdirectory multiple style="display:none"></label></div>' +
+		'<div class="group"><h3>' + t('gList') + '</h3>' +
+		field('sortByDate', sw('gallery.sortByDate'), 'sortByDateHelp', 'gallery.sortByDate') +
+		'<div class="status" style="margin-top:12px"><span class="muted"><i class="fas fa-images"></i>' + t('nImages', { n: imgs.length }) + ' · ' + t(imgSource === 'folder' ? 'fromFolder' : 'fromSettings') + '</span>' +
+		(imgSource === 'folder' ? (nMiss ? '<span class="warn"><i class="fas fa-exclamation-triangle"></i>' + t(nMiss === 1 ? 'nMissingThumb' : 'nMissingThumbs', { n: nMiss }) + '</span>' : '<span class="ok"><i class="fas fa-check"></i>' + t('allOk') + '</span>') : '') + '</div>' +
+		'<table class="imgtable"><thead><tr><th></th><th></th><th></th><th>' + t('colFile') + '</th><th>' + t('colTitle') + '</th><th>' + t('colTitle2') + '</th><th>' + t('colDate') + '</th><th>' + t('colDesc') + '</th></tr></thead><tbody id="imgBody">';
+	imgs.forEach(function(im, i) {
+		var dOk = parseDate(im.date);
+		html += '<tr draggable="true" data-img="' + i + '"><td class="grip"><i class="fas fa-grip-vertical"></i></td><td class="num">' + (i + 1) + '</td>' +
+			'<td class="thumb"><img src="' + esc(thumbSrc(im.file)) + '" alt=""></td>' +
+			'<td class="file">' + esc(im.file) + (missingThumb[im.file] ? '<span class="w"><i class="fas fa-exclamation-triangle"></i> ' + t('missingThumb') + '</span>' : '') + '</td>' +
+			'<td>' + txt('images.' + i + '.title') + '</td><td>' + txt('images.' + i + '.title2') + '</td>' +
+			'<td style="width:160px">' + txt('images.' + i + '.date', t('datePh')) + (dOk === false ? '<span class="help" style="color:var(--warn)"><i class="fas fa-exclamation-triangle"></i> ' + t('badDate') + '</span>' : '') + '</td>' +
+			'<td style="width:240px"><textarea data-path="images.' + i + '.description" rows="2">' + esc(im.description || '') + '</textarea></td></tr>';
+	});
+	return html + '</tbody></table></div>';
+}
+
+var BUILD = { general: pageGeneral, look: pageLook, menu: pageMenu, gear: pageGear, layouts: pageLayouts, social: pageSocial, form: pageForm, images: pageImages };
+
+/* =============================================================================
+   DE: ANZEIGE. / EN: RENDERING.
+   ============================================================================= */
+function render() {
+	document.documentElement.lang = lang;
+	document.getElementById('ver').textContent = 'v' + BUILDER_VERSION;
+	document.getElementById('dirty').classList.toggle('on', dirty);
+	[].forEach.call(document.querySelectorAll('[data-i18n]'), function(el) { el.textContent = t(el.getAttribute('data-i18n')); });
+	document.getElementById('side').innerHTML = PAGES.map(function(p) {
+		var cnt = p[0] === 'images' ? '<span class="count">' + S.images.length + '</span>' : p[0] === 'menu' ? '<span class="count">' + S.menu.length + '</span>' : '';
+		return '<a href="#' + p[0] + '" data-page="' + p[0] + '"' + (p[0] === page ? ' class="active"' : '') + '><i class="fas ' + p[1] + '"></i>' + t(p[2]) + cnt + '</a>';
+	}).join('');
+	var y = window.scrollY;
+	document.getElementById('main').innerHTML = '<section class="page active">' + BUILD[page]() + '</section>';
+	window.scrollTo(0, y);
+	applyLookPreview();
+	bindFolderInput();
+}
+function go(p) { page = p; window.scrollTo(0, 0); render(); }
+
+/* =============================================================================
+   DE: EINGABEN. / EN: INPUTS.
+   ============================================================================= */
+document.addEventListener('input', function(e) {
+	var el = e.target, p = el.getAttribute('data-path');
+	if (el.id === 'colorPick') { set('style.borderColor', el.value); var tx = document.querySelector('[data-path="style.borderColor"]'); if (tx) tx.value = el.value; applyLookPreview(); return; }
+	if (el.id === 'bwOwn') { var v = el.value.trim(); set('style.borderWidth', v === '' ? '0px' : (/^\d+(\.\d+)?$/.test(v) ? v + 'px' : v)); [].forEach.call(document.querySelectorAll('[data-seg="style.borderWidth"] button'), function(b) { b.classList.toggle('active', v === '' && b.getAttribute('data-v') === '0px'); }); applyLookPreview(); return; }
+	if (el.id === 'blurRange') { set('style.blur', +el.value); document.getElementById('blurVal').textContent = el.value; document.getElementById('blurOwn').value = ''; applyLookPreview(); return; }
+	if (el.id === 'blurOwn') { var bv = el.value.trim(); set('style.blur', bv === '' ? +document.getElementById('blurRange').value : (parseFloat(bv) || 0)); document.getElementById('blurVal').textContent = bv === '' ? document.getElementById('blurRange').value : ''; applyLookPreview(); return; }
+	var cf = el.getAttribute('data-colorfor');
+	if (cf) { set(cf, el.value); var tx2 = document.querySelector('input[type=text][data-path="' + cf + '"]'); if (tx2) tx2.value = el.value; applyLookPreview(); return; }
+	var own = el.getAttribute('data-own');
+	if (own) {
+		var ov = el.value.trim().replace(',', '.'), nv = parseFloat(ov);
+		set(own, ov === '' || isNaN(nv) ? OWN_DEF[own] : nv);
+		var cur = parseFloat(get(own));
+		[].forEach.call(document.querySelectorAll('[data-seg="' + own + '"] button'), function(b) { b.classList.toggle('active', parseFloat(b.getAttribute('data-v')) === cur && (ov === '' || isNaN(nv))); });
+		applyLookPreview(); return;
+	}
+	if (!p) return;
+	if (el.type === 'checkbox') { set(p, el.checked); render(); return; }
+	var val = el.value;
+	if (el.getAttribute('data-num')) val = val === '' ? 0 : Number(val);
+	if (el.getAttribute('data-br')) val = val.replace(/\r?\n/g, '<br />\n');
+	set(p, val);
+	var sh = document.querySelector('[data-show="' + p + '"]'); if (sh) sh.textContent = val + ' %';
+	if (el.type === 'text') { var sw = document.querySelector('[data-colorfor="' + p + '"]'); if (sw && /^#[0-9a-f]{6}$/i.test(val)) sw.value = val; }
+	if (p.indexOf('style.') === 0) applyLookPreview();
+});
+document.addEventListener('change', function(e) {
+	var p = e.target.getAttribute('data-path');
+	if (p && (/^images\.\d+\.date$/.test(p) || /^(menu|social)\.\d+\.label$/.test(p))) render();
+});
+
+/* ---------- Klicks / clicks ---------- */
+document.addEventListener('click', function(e) {
+	var a = e.target.closest('[data-page]'); if (a) { e.preventDefault(); go(a.getAttribute('data-page')); return; }
+	var tb = e.target.closest('button[data-theme]'); if (tb) { setTheme(tb.getAttribute('data-theme')); return; }
+	var lb = e.target.closest('[data-lang]'); if (lb) { lang = lb.getAttribute('data-lang'); [].forEach.call(document.querySelectorAll('[data-lang]'), function(b) { b.classList.toggle('active', b === lb); }); render(); return; }
+	var qb = e.target.closest('[data-quick]'); if (qb) { set(qb.getAttribute('data-qpath') || 'style.borderColor', qb.getAttribute('data-quick')); render(); return; }
+	var sb = e.target.closest('.seg button'); if (sb && sb.parentNode.getAttribute('data-seg')) {
+		var path = sb.parentNode.getAttribute('data-seg'), v = sb.getAttribute('data-v');
+		if (/^settings\.defaults\.size\./.test(path) || path === 'style.zoom' || path === 'style.duration') v = +v;
+		set(path, v); render(); return;
+	}
+	var act = e.target.closest('[data-act]'); if (!act) return;
+	var i = +act.getAttribute('data-i'), k = act.getAttribute('data-act');
+	if (k === 'menuUp' && i > 0) { S.menu.splice(i - 1, 0, S.menu.splice(i, 1)[0]); markDirty(); render(); }
+	if (k === 'menuDown' && i < S.menu.length - 1) { S.menu.splice(i + 1, 0, S.menu.splice(i, 1)[0]); markDirty(); render(); }
+	if (k === 'menuAdd') { var at = S.menu.length && S.menu[S.menu.length - 1].type === 'settings' ? S.menu.length - 1 : S.menu.length; S.menu.splice(at, 0, { type: 'panel', enabled: true, mobile: false, display: 'both', label: t('newPanelLabel'), icon: 'fa-star', title: t('newPanelTitle'), text: t('newPanelText'), footer: true, social: false, contactForm: false }); markDirty(); render(); }
+	if (k === 'menuDel') confirmBox(t('confirmDelTitle'), t('confirmDelText', { name: S.menu[i].label }), function() { S.menu.splice(i, 1); markDirty(); render(); });
+	if (k === 'socialAdd') { S.social.push({ enabled: true, label: 'Neu', icon: 'fa-globe', url: '#' }); markDirty(); render(); }
+	if (k === 'socialDel') confirmBox(t('confirmDelSocialTitle'), t('confirmDelSocialText', { name: S.social[i].label }), function() { S.social.splice(i, 1); markDirty(); render(); });
+	if (k === 'socialEdit') editSocial(i);
+	if (k === 'pickIcon') openIconPicker(act.getAttribute('data-path'), act.getAttribute('data-fam'), function() { render(); });
+});
+
+/* ---------- Fenster / dialogs ---------- */
+function openModal(html, wide, cls) { var m = document.getElementById('modal'); m.className = 'modal' + (wide ? ' wide-modal' : '') + (cls ? ' ' + cls : ''); m.innerHTML = html; document.getElementById('modalBg').classList.add('on'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('on'); }
+document.getElementById('modalBg').addEventListener('click', function(e) { if (e.target.id === 'modalBg' || e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+function confirmBox(title, text, yes) {
+	openModal('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="actions"><button class="btn" data-close>' + t('cancel') + '</button><button class="btn danger" id="yesBtn"><i class="fas fa-trash-alt"></i>' + t('del') + '</button></div>');
+	document.getElementById('yesBtn').onclick = function() { closeModal(); yes(); };
+}
+function editSocial(i) {
+	var s = S.social[i];
+	openModal('<h3>' + t('edit') + ': ' + esc(s.label) + '</h3>' +
+		field('label', '<input type="text" id="sLabel" value="' + esc(s.label) + '">', null) +
+		field('icon', '<div class="row icon-btn"><span class="icon-prev"><i id="sIconPrev" class="' + esc(iconClass(s.icon, 'brands')) + '"></i></span><button class="btn" id="sPick"><i class="fas fa-th"></i>' + t('chooseIcon') + '</button></div>', 'iconHelp') +
+		field('url', '<input type="text" id="sUrl" value="' + esc(s.url) + '">', 'urlHelp') +
+		'<div class="actions"><button class="btn" data-close>' + t('cancel') + '</button><button class="btn primary" id="sOk">' + t('ok') + '</button></div>');
+	var draftIcon = s.icon;
+	document.getElementById('sPick').onclick = function() {
+		var lbl = document.getElementById('sLabel').value, url = document.getElementById('sUrl').value;
+		openIconPicker(null, 'brands', function(val) { s.label = lbl; s.url = url; if (val) { s.icon = val; markDirty(); } render(); editSocial(i); }, draftIcon);
+	};
+	document.getElementById('sOk').onclick = function() { s.label = document.getElementById('sLabel').value; s.url = document.getElementById('sUrl').value; markDirty(); closeModal(); render(); };
+}
+
+/* =============================================================================
+   DE: ICON-AUSWAHL. Raster aller Icons mit Suche und Reitern (Solid, Regular,
+       Marken). Gespeichert wird "fa-x" für den Standard-Stil, sonst mit
+       Vorsilbe ("regular fa-x", "brands fa-x", "solid fa-x").
+   EN: ICON PICKER. Grid of all icons with search and tabs (solid, regular,
+       brands). Stored as "fa-x" for the default style, otherwise with a
+       prefix ("regular fa-x", "brands fa-x", "solid fa-x").
+   ============================================================================= */
+function openIconPicker(path, defFam, done, currentVal) {
+	var cur = iconParts(path ? get(path) : currentVal, defFam), fam = cur.fam;
+	function draw(q) {
+		q = (q || '').toLowerCase().trim();
+		var list = FA[fam].filter(function(n) { return !q || n.indexOf(q) >= 0; });
+		document.getElementById('pickGrid').innerHTML = list.map(function(n) {
+			return '<button type="button" data-icon="' + n + '"' + (cur.fam === fam && cur.name === 'fa-' + n ? ' class="active"' : '') + '><i class="' + FAMCLS[fam] + ' fa-' + n + '"></i><span>' + n + '</span></button>';
+		}).join('');
+		document.getElementById('pickCount').textContent = t('iconsFound', { n: list.length });
+		[].forEach.call(document.querySelectorAll('#pickTabs button'), function(b) { b.classList.toggle('active', b.getAttribute('data-fam') === fam); });
+	}
+	openModal('<h3>' + t('chooseIcon') + '</h3>' +
+		'<div class="picker-tools"><div class="seg" id="pickTabs"><button type="button" data-fam="solid">' + t('famSolid') + '</button><button type="button" data-fam="regular">' + t('famRegular') + '</button><button type="button" data-fam="brands">' + t('famBrands') + '</button></div>' +
+		'<input type="text" id="pickSearch" placeholder="' + t('search') + '" style="max-width:260px"><span class="picker-count" id="pickCount"></span></div>' +
+		'<div class="picker-grid" id="pickGrid"></div>' +
+		'<div class="actions"><button class="btn" data-close id="pickCancel">' + t('cancel') + '</button></div>', true);
+	draw('');
+	var search = document.getElementById('pickSearch');
+	search.oninput = function() { draw(search.value); };
+	document.getElementById('pickTabs').onclick = function(e) { var b = e.target.closest('button'); if (!b) return; fam = b.getAttribute('data-fam'); draw(search.value); };
+	document.getElementById('pickGrid').onclick = function(e) {
+		var b = e.target.closest('button[data-icon]'); if (!b) return;
+		var val = (fam === defFam ? '' : fam + ' ') + 'fa-' + b.getAttribute('data-icon');
+		closeModal();
+		if (path) { set(path, val); done && done(val); } else done && done(val);
+	};
+	setTimeout(function() { search.focus(); }, 50);
+}
+
+/* =============================================================================
+   DE: ZIEHEN ZUM SORTIEREN (Menü, Social, Bilder).
+   EN: DRAG TO REORDER (menu, social, images).
+   ============================================================================= */
+var dragInfo = null;
+document.addEventListener('dragstart', function(e) {
+	var el = e.target.closest && e.target.closest('[data-menu],[data-social],[data-img]'); if (!el) return;
+	var kind = el.hasAttribute('data-menu') ? 'menu' : el.hasAttribute('data-social') ? 'social' : 'img';
+	dragInfo = { kind: kind, from: +el.getAttribute('data-' + kind) }; el.classList.add('dragging');
+	e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'x');
+});
+document.addEventListener('dragover', function(e) {
+	if (!dragInfo) return;
+	var el = e.target.closest && e.target.closest('[data-' + dragInfo.kind + ']'); if (!el) return;
+	e.preventDefault();
+	[].forEach.call(document.querySelectorAll('.dropbefore'), function(x) { x.classList.remove('dropbefore'); }); el.classList.add('dropbefore');
+});
+document.addEventListener('drop', function(e) {
+	if (!dragInfo) return;
+	var el = e.target.closest && e.target.closest('[data-' + dragInfo.kind + ']'); if (!el) { dragInfo = null; return; }
+	e.preventDefault(); e.stopPropagation();
+	var to = +el.getAttribute('data-' + dragInfo.kind), arr = dragInfo.kind === 'menu' ? S.menu : dragInfo.kind === 'social' ? S.social : S.images;
+	var item = arr.splice(dragInfo.from, 1)[0]; if (to > dragInfo.from) to--; arr.splice(to, 0, item);
+	dragInfo = null; markDirty(); render();
+});
+document.addEventListener('dragend', function() { dragInfo = null; [].forEach.call(document.querySelectorAll('.dragging,.dropbefore'), function(x) { x.classList.remove('dragging', 'dropbefore'); }); });
+
+/* =============================================================================
+   DE: BILDERORDNER EINLESEN (Reinziehen oder „Ordner wählen“). Nur LESEN.
+       Reihenfolge und Texte bleiben, neue Bilder oben.
+   EN: READ IMAGE FOLDER (drag in or "Choose folder"). READ ONLY.
+   ============================================================================= */
+function folderName(p) { return String(p).replace(/^\.?\/*|\/*$/g, '').split('/').pop(); }
+function processFiles(list) {
+	var g = S.gallery, fullsName = folderName(g.fullsFolder), thumbsName = folderName(g.thumbsFolder), ext = g.extension, suf = g.thumbSuffix;
+	var fulls = {}, thumbs = {}, ignored = [];
+	list.forEach(function(f) {
+		var path = f.path.split('/'), dir = path.length > 1 ? path[path.length - 2] : '', name = path[path.length - 1];
+		if (name.charAt(0) === '.') return;
+		if (name.slice(-ext.length) !== ext) { if (/\.(jpe?g|png|webp|gif|avif)$/i.test(name)) ignored.push(name); return; }
+		var base = name.slice(0, -ext.length);
+		if (dir === thumbsName && base.slice(-suf.length) === suf) thumbs[base.slice(0, -suf.length)] = f.file;
+		else if (dir === fullsName) fulls[base] = f.file;
+	});
+	var onlyThumbs = !Object.keys(fulls).length && Object.keys(thumbs).length;
+	var found = Object.keys(onlyThumbs ? thumbs : fulls);
+	// DE: Bisherige Reihenfolge bleibt. Neue Bilder (A-Z) kommen oben dazu,
+	//     nicht mehr vorhandene fallen raus.
+	// EN: previous order is kept. New images (A-Z) are added at the top,
+	//     images that no longer exist are dropped.
+	var old = {}; S.images.forEach(function(im) { old[im.file] = im; });
+	var added = found.filter(function(n) { return !old[n]; }).sort();
+	var keptList = S.images.filter(function(im) { return found.indexOf(im.file) >= 0; });
+	var removed = S.images.filter(function(im) { return found.indexOf(im.file) < 0; }).map(function(im) { return im.file; });
+	var names = added.concat(keptList.map(function(im) { return im.file; }));
+	Object.keys(thumbURL).forEach(function(k) { URL.revokeObjectURL(thumbURL[k]); });
+	thumbURL = {}; missingThumb = {};
+	S.images = names.map(function(n) {
+		var src = thumbs[n] || fulls[n]; if (src) thumbURL[n] = URL.createObjectURL(src);
+		if (!thumbs[n]) missingThumb[n] = true;
+		return old[n] || { file: n, title: '', title2: '', date: '', description: '' };
+	});
+	imgSource = 'folder'; markDirty(); page = 'images'; render();
+	var miss = Object.keys(missingThumb);
+	// DE: Hinweisfenster: oben Zusammenfassung mit Zahlen, Namen nur aufklappbar.
+	//     Probleme (fehlendes Vorschaubild, falsche Endung) werden mit Lösung gezeigt.
+	//     Nur der Mittelteil scrollt, Überschrift und OK bleiben sichtbar.
+	// EN: Report: summary with numbers on top, names only expandable.
+	//     Problems (missing thumbnail, wrong extension) are shown with a fix.
+	//     Only the middle scrolls, heading and OK stay visible.
+	function li(x) { return '<li><code>' + esc(x) + '</code></li>'; }
+	function nameList(list) { return '<details><summary>' + t('showNames') + ' (' + list.length + ')</summary><ul class="files">' + list.map(li).join('') + '</ul></details>'; }
+	function sum(n, key, warn) { return '<li' + (warn ? ' style="color:var(--warn)"' : '') + '><b>' + n + '</b>' + t(key) + '</li>'; }
+	var body = '<p>' + t('readIntro') + '</p><ul class="sum">' +
+		sum(found.length, 'sumFound') + sum(keptList.length, 'sumKept') + sum(added.length, 'sumNew') + sum(removed.length, 'sumRemoved') +
+		(miss.length ? sum(miss.length, 'sumMissing', true) : '') + (ignored.length ? sum(ignored.length, 'sumIgnored', true) : '') + '</ul>';
+	if (ignored.length) body += '<p style="color:var(--warn)"><i class="fas fa-exclamation-triangle"></i> ' + t('readIgnored') + '</p><p class="fix">' + esc(t('ignoredHelp', { ext: ext })) + '</p><ul class="files">' +
+		ignored.map(function(x) { var b = x.replace(/\.[^.]+$/, ''); return '<li><code>' + esc(x) + '</code> → <code>' + esc(b + ext) + '</code></li>'; }).join('') + '</ul>';
+	if (miss.length) body += '<p style="color:var(--warn)"><i class="fas fa-exclamation-triangle"></i> ' + t('readMissing') + '</p><p class="fix">' + esc(t('missingHelp', { dir: g.thumbsFolder })) + '</p><ul class="files">' + miss.map(function(x) { return li(x + suf + ext); }).join('') + '</ul>';
+	if (added.length) body += '<p>' + t('readNew') + '</p>' + nameList(added);
+	if (removed.length) body += '<p>' + t('readRemoved') + '</p>' + nameList(removed);
+	openModal('<h3><i class="fas fa-check" style="color:var(--ok);margin-right:8px"></i>' + t('readTitle') + '</h3><div class="modal-scroll">' + body + '</div>' +
+		'<div class="actions"><button class="btn primary" data-close>' + t('ok') + '</button></div>', false, 'report');
+}
+function bindFolderInput() {
+	var inp = document.getElementById('folderInput'); if (!inp) return;
+	inp.onchange = function() { processFiles([].map.call(inp.files, function(f) { return { path: f.webkitRelativePath || f.name, file: f }; })); inp.value = ''; };
+}
+function readEntry(entry, prefix, out) {
+	return new Promise(function(res) {
+		if (entry.isFile) entry.file(function(f) { out.push({ path: prefix + f.name, file: f }); res(); }, res);
+		else if (entry.isDirectory) {
+			var r = entry.createReader(), all = [];
+			(function more() { r.readEntries(function(es) { if (!es.length) { Promise.all(all.map(function(x) { return readEntry(x, prefix + entry.name + '/', out); })).then(res); } else { all = all.concat([].slice.call(es)); more(); } }, res); })();
+		} else res();
+	});
+}
+var dragDepth = 0;
+window.addEventListener('dragenter', function(e) { if (dragInfo) return; if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0) { dragDepth++; document.getElementById('dropover').classList.add('on'); } });
+window.addEventListener('dragleave', function() { if (dragInfo) return; if (--dragDepth <= 0) { dragDepth = 0; document.getElementById('dropover').classList.remove('on'); } });
+window.addEventListener('dragover', function(e) { if (!dragInfo) e.preventDefault(); });
+window.addEventListener('drop', function(e) {
+	if (dragInfo) { dragInfo = null; return; }
+	e.preventDefault(); dragDepth = 0; document.getElementById('dropover').classList.remove('on');
+	if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types, 'Files') < 0) return;
+	var items = e.dataTransfer.items, out = [], jobs = [];
+	for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) jobs.push(readEntry(en, '', out)); }
+	Promise.all(jobs).then(function() { processFiles(out); });
+});
+
+/* =============================================================================
+   DE: settings.js ERZEUGEN - gleiche Gliederung und Kommentare (DE/EN) wie
+       die mitgelieferte Datei, damit man sie auch von Hand lesen kann.
+   EN: GENERATE settings.js - same structure and comments (DE/EN) as the
+       shipped file, so it can also be read by hand.
+   ============================================================================= */
+function js(v) { return JSON.stringify(v); }
+function obj(o, ind) {
+	var keys = Object.keys(o), w = Math.max.apply(null, keys.map(function(k) { return k.length; })) + 1;
+	return '{\n' + keys.map(function(k, i) { var pad = new Array(w - k.length + 1).join(' '); return ind + '\t' + k + ':' + pad + js(o[k]) + (i < keys.length - 1 ? ',' : ''); }).join('\n') + '\n' + ind + '}';
+}
+function box(lines) { return ['\t// ================================================================='].concat(lines.map(function(l) { return '\t// ' + l; }), ['\t// =================================================================']).join('\n'); }
+function generate() {
+	var s = S, o = [];
+	var today = new Date(), dstr = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+	s.project.date = dstr;
+	o.push('/*',
+		'=============================================================================',
+		'  EDIT BY TESTDESK - ' + s.project.name + ' v' + s.project.version,
+		'  EINSTELLUNGEN / SETTINGS  (settings.js)',
+		'  DE: Erzeugt mit dem Multiverse Builder by TestDesk (builder.html) am ' + dstr + '.',
+		'      Am einfachsten änderst du alles wieder im Builder. Von Hand geht',
+		'      auch: Texte in "Anführungszeichen", Komma nach jedem Eintrag.',
+		'  EN: Created with the Multiverse Builder by TestDesk (builder.html) on ' + dstr + '.',
+		'      The easiest way to change it again is the builder. By hand works',
+		'      too: texts in "quotes", comma after every entry.',
+		'-----------------------------------------------------------------------------',
+		'  DE: Basiert auf "Multiverse" von HTML5 UP (html5up.net | @ajlkn),',
+		'      lizenziert unter Creative Commons Attribution 3.0 (CC BY 3.0),',
+		'      html5up.net/license. Geänderte Version, keine offizielle von HTML5 UP.',
+		'  EN: Based on "Multiverse" by HTML5 UP (html5up.net | @ajlkn),',
+		'      licensed under Creative Commons Attribution 3.0 (CC BY 3.0),',
+		'      html5up.net/license. Modified version, not an official HTML5 UP release.',
+		'  Schrift / Font: "Source Sans Pro" (Adobe), SIL Open Font License 1.1.',
+		'=============================================================================',
+		'*/', '', 'var SITE = {', '');
+	o.push(box(['PROJEKT / PROJECT', 'DE: Name und Version (nur im Code sichtbar).', 'EN: Name and version (visible in the code only).']));
+	o.push('\tproject: ' + obj(s.project, '\t') + ',', '');
+	o.push(box(['AUSSEHEN / LOOK',
+		'DE: borderWidth = Dicke jeder Linie ("0px" = kein Rahmen), borderStyle =',
+		'    "solid" | "dashed" | "dotted" | "double", borderColor = Farbe,',
+		'    blur = Unschärfe als Zahl (0 = aus, beim Überfahren scharf).',
+		'    overlayColor/overlayOpacity = Schleier über jedem Bild (Farbe, Deckkraft 0-100 %),',
+		'    hoverColor/hoverOpacity = Farbe beim Überfahren (Farbe, Deckkraft 0-100 %),',
+		'    zoom = Vergrößerung beim Überfahren (1 = aus), duration = Dauer in Sekunden',
+		'    für Zoom, Scharfwerden und Farbwechsel.',
+		'EN: borderWidth = width of every line ("0px" = no border), borderStyle =',
+		'    "solid" | "dashed" | "dotted" | "double", borderColor = colour,',
+		'    blur = blur as a number (0 = off, sharp on hover).',
+		'    overlayColor/overlayOpacity = layer above every image (colour, opacity 0-100 %),',
+		'    hoverColor/hoverOpacity = colour on hover (colour, opacity 0-100 %),',
+		'    zoom = enlargement on hover (1 = off), duration = duration in seconds',
+		'    of zoom, sharpening and colour change.']));
+	o.push('\tstyle: ' + obj(s.style, '\t') + ',', '');
+	o.push(box(['TITEL / TITLES',
+		'DE: pageTitle = Browser-Tab, logo = Titel in der Leiste (fett + normal),',
+		'    footerName = Text unten in den Fenstern.',
+		'EN: pageTitle = browser tab, logo = title in the bar (bold + normal),',
+		'    footerName = text at the bottom of the panels.']));
+	o.push('\tpageTitle: ' + js(s.pageTitle) + ',', '\tlogo: ' + obj(s.logo, '\t') + ',', '\tfooterName: ' + js(s.footerName) + ',', '');
+	o.push(box(['MENÜ / MENU',
+		'DE: Reihenfolge = Reihenfolge im Menü. type "panel" = Fenster, "settings" = Zahnrad.',
+		'    display: "both" | "text" | "icon". icon: "fa-x" (solid), "regular fa-x",',
+		'    "brands fa-x". footer/social/contactForm: im Fenster zeigen ja/nein.',
+		'    mobile: auf dem Handy zeigen. text: HTML erlaubt.',
+		'EN: Order = menu order. type "panel" = panel, "settings" = gear.',
+		'    display: "both" | "text" | "icon". icon: "fa-x" (solid), "regular fa-x",',
+		'    "brands fa-x". footer/social/contactForm: show in the panel yes/no.',
+		'    mobile: show on phones. text: HTML allowed.']));
+	o.push('\tmenu: [', s.menu.map(function(m) { return '\t\t' + obj(m, '\t\t'); }).join(',\n'), '\t],', '');
+	o.push(box(['ZAHNRAD-FENSTER / GEAR PANEL',
+		'DE: defaults = Voreinstellungen (gelten auf dem Handy immer).',
+		'    layout: "tiles" | "flickr" | "pinterest"; size: Stufe 1-4 pro Darstellung;',
+		'    shape (Raster): "original" | "1:1" | "4:3" | "3:2" | "16:9" | "3:4" | "2:3" | "9:16";',
+		'    dateFormat: "dash" (2026-12-13) | "dot" (13.12.2026).',
+		'    labels = Beschriftungen im Zahnrad-Fenster.',
+		'EN: defaults = initial settings (always apply on phones).',
+		'    layout: "tiles" | "flickr" | "pinterest"; size: step 1-4 per layout;',
+		'    shape (grid): "original" | "1:1" | "4:3" | "3:2" | "16:9" | "3:4" | "2:3" | "9:16";',
+		'    dateFormat: "dash" (2026-12-13) | "dot" (13.12.2026).',
+		'    labels = texts in the gear panel.']));
+	o.push('\tsettings: {', '\t\tdefaults: ' + obj(s.settings.defaults, '\t\t') + ',', '\t\tfullscreen: ' + js(s.settings.fullscreen) + ',', '\t\tlabels: ' + obj(s.settings.labels, '\t\t'), '\t},', '');
+	o.push(box(['DARSTELLUNGEN / LAYOUTS',
+		'DE: sizes = Pixelwert der 4 Größenstufen (Raster: Kachelbreite, Flickr: Reihenhöhe,',
+		'    Pinterest: Spaltenbreite). captionSpace = Platz für Text unter dem großen Bild.',
+		'EN: sizes = pixel value of the 4 size steps (grid: tile width, Flickr: row height,',
+		'    Pinterest: column width). captionSpace = room for text below the large image.']));
+	o.push('\tlayouts: ' + obj(s.layouts, '\t') + ',', '');
+	o.push(box(['SOCIAL-ICONS / SOCIAL ICONS',
+		'DE: Eine Liste für die ganze Seite; pro Fenster ein-/ausschaltbar. icon: "fa-x" (Marke),',
+		'    "solid fa-x", "regular fa-x". url: Link ("#" = nirgendwohin).',
+		'EN: One list for the whole site; switchable per panel. icon: "fa-x" (brand),',
+		'    "solid fa-x", "regular fa-x". url: link ("#" = nowhere).']));
+	o.push('\tsocialTitle: ' + js(s.socialTitle) + ',', '\tsocial: [', s.social.map(function(x) { return '\t\t' + js(x); }).join(',\n'), '\t],', '');
+	o.push(box(['KONTAKTFORMULAR / CONTACT FORM', 'DE: Nur Beschriftungen - das Formular verschickt nichts.', 'EN: Labels only - the form does not send anything.']));
+	o.push('\tcontactForm: ' + obj(s.contactForm, '\t') + ',', '');
+	o.push(box(['BILDER: ORDNER / IMAGES: FOLDERS',
+		'DE: Großes Bild = fullsFolder + file + extension, Vorschau = thumbsFolder + file +',
+		'    thumbSuffix + extension. sortByDate: Bilder mit Datum sortieren (true/false).',
+		'EN: Full image = fullsFolder + file + extension, thumbnail = thumbsFolder + file +',
+		'    thumbSuffix + extension. sortByDate: sort images with a date (true/false).']));
+	o.push('\tgallery: ' + obj(s.gallery, '\t') + ',', '');
+	o.push(box(['BILDERLISTE / IMAGE LIST',
+		'DE: Nur "file" ist Pflicht. title/title2 = Zeile 1/2, date = "2026-12-13" oder',
+		'    "13.12.2026", description = nur große Ansicht. Leer = wird nicht angezeigt.',
+		'EN: Only "file" is required. title/title2 = line 1/2, date = "2026-12-13" or',
+		'    "13.12.2026", description = large view only. Empty = not shown.']));
+	o.push('\timages: [', s.images.map(function(im) {
+		var x = { file: im.file }; ['title', 'title2', 'date', 'description'].forEach(function(k) { x[k] = im[k] || ''; });
+		return '\t\t' + js(x).replace(/","/g, '", "').replace(/":"/g, '": "').replace(/^\{"/, '{ "').replace(/"\}$/, '" }');
+	}).join(',\n'), '\t]', '', '};', '');
+	return o.join('\n');
+}
+document.getElementById('btnDownload').onclick = function() {
+	var blob = new Blob([generate()], { type: 'text/javascript;charset=utf-8' });
+	var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'settings.js'; document.body.appendChild(a); a.click(); a.remove();
+	dirty = false; completed = false; render();
+	var tb = document.getElementById('toast'); tb.innerHTML = '<b><i class="fas fa-check" style="color:var(--ok);margin-right:6px"></i>' + t('toastTitle') + '</b><span>' + esc(t('toastText')) + '</span>'; tb.classList.add('on');
+	clearTimeout(window.__tt); window.__tt = setTimeout(function() { tb.classList.remove('on'); }, 12000);
+};
+document.getElementById('btnCode').onclick = function() {
+	openModal('<h3>' + t('codeTitle') + '</h3><p>' + t('codeText') + '</p><pre>' + esc(generate()) + '</pre><div class="actions"><button class="btn primary" data-close>' + t('ok') + '</button></div>', true);
+};
+window.addEventListener('beforeunload', function(e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* DE: Hell/Dunkel. Standard = hell. / EN: Light/dark. Default = light. */
+function setTheme(th) {
+	if (th === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+	[].forEach.call(document.querySelectorAll('#themeSwitch button'), function(b) { b.classList.toggle('active', b.getAttribute('data-theme') === th); });
+	try { localStorage.setItem('multiverse-builder-theme', th); } catch (e) {}
+}
+try { setTheme(localStorage.getItem('multiverse-builder-theme') || 'light'); } catch (e) { setTheme('light'); }
+
+render();
+</script>
+</body>
+</html>

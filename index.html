@@ -1,0 +1,869 @@
+<!DOCTYPE HTML>
+
+<!--
+	Multiverse by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+
+<html>
+	<head>
+		<!-- DE: Fallback-Titel, wird von settings.js (pageTitle) überschrieben. -->
+		<!-- EN: Fallback title, overwritten by settings.js (pageTitle). -->
+		<title>Multiverse by TestDesk</title>
+		<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+		<link rel="icon" href="favicon/favicon.ico" sizes="any">
+		<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+		<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+		<link rel="manifest" href="favicon/site.webmanifest">
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
+
+<!--
+=============================================================================
+  EDIT BY TESTDESK - Multiverse by TestDesk v1.0.0
+  DE: Verändert gegenüber dem Original "Multiverse" von HTML5 UP.
+      Alle Änderungen sind mit "EDIT BY TESTDESK" markiert.
+      Keine offizielle Version von HTML5 UP. Lizenz: CC BY 3.0
+      (siehe LICENSE.md und THIRD-PARTY-NOTICES.md).
+      ALLE Einstellungen (Titel, Menü, Texte, Aussehen, Bilderliste)
+      stehen in settings.js. Diese Datei musst du nicht anfassen.
+  EN: Modified from the original "Multiverse" by HTML5 UP.
+      All changes are marked with "EDIT BY TESTDESK".
+      Not an official version of HTML5 UP. License: CC BY 3.0
+      (see LICENSE.md and THIRD-PARTY-NOTICES.md).
+      ALL settings (title, menu, texts, look, image list)
+      are in settings.js. You do not need to touch this file.
+=============================================================================
+-->
+		<script src="settings.js"></script>
+	</head>
+	<body class="is-preload">
+
+		<!-- =============================================================
+		     EDIT BY TESTDESK
+		     DE: Hinweis, wenn JavaScript im Browser blockiert ist. Ohne
+		         JavaScript bleibt die Seite sonst leer. Der Text steht fest
+		         hier (nicht in settings.js), weil settings.js selbst
+		         JavaScript ist.
+		     EN: Note when JavaScript is blocked in the browser. Without
+		         JavaScript the page would stay empty. The text is fixed
+		         here (not in settings.js) because settings.js is
+		         JavaScript itself.
+		     ============================================================= -->
+		<noscript>
+			<div style="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:2em;background:#242629;font-family:'Source Sans Pro',Helvetica,Arial,sans-serif;text-align:center;">
+				<div style="max-width:34em;line-height:1.6;">
+					<p style="margin:0 0 0.4em 0;color:#ffffff;font-size:1.25em;letter-spacing:0.05em;">Diese Galerie braucht JavaScript.</p>
+					<p style="margin:0 0 1.4em 0;color:rgba(255,255,255,0.7);">Bitte erlaube JavaScript für diese Seite in deinem Browser und lade sie neu.</p>
+					<div style="border-top:1px solid rgba(255,255,255,0.15);margin:0 auto 1.4em auto;width:6em;"></div>
+					<p style="margin:0 0 0.4em 0;color:#ffffff;font-size:1.25em;letter-spacing:0.05em;">This gallery needs JavaScript.</p>
+					<p style="margin:0;color:rgba(255,255,255,0.7);">Please allow JavaScript for this page in your browser and reload it.</p>
+				</div>
+			</div>
+		</noscript>
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<!-- Header -->
+				<!-- EDIT BY TESTDESK -->
+				<!-- DE: Titel und Menü werden aus settings.js erzeugt. -->
+				<!-- EN: Title and menu are generated from settings.js. -->
+					<header id="header">
+						<h1 id="site-logo"></h1>
+						<nav>
+							<ul id="site-menu"></ul>
+						</nav>
+					</header>
+
+				<!-- Main -->
+				<!-- EDIT BY TESTDESK -->
+				<!-- DE: Die Kacheln werden aus der Bilderliste erzeugt. -->
+				<!-- EN: The tiles are generated from the image list. -->
+					<div id="main"></div>
+
+				<!-- Panels (About, Info, ...) -->
+				<!-- EDIT BY TESTDESK -->
+				<!-- DE: Die Fenster werden aus dem Menü in settings.js erzeugt und hier eingefügt. -->
+				<!-- EN: The panels are generated from the menu in settings.js and inserted here. -->
+					<div id="site-panels"></div>
+
+			</div>
+
+		<!-- EDIT BY TESTDESK -->
+		<!-- DE: Zahnrad-Fenster, wird vom Generator befüllt. -->
+		<!-- EN: Gear panel, filled by the generator. -->
+			<div id="mv-settings"></div>
+
+		<!-- =====================================================================
+		     EDIT BY TESTDESK - GENERATOR
+		     DE: Baut Titel, Menü, Fenster und Kacheln aus settings.js.
+		         Muss VOR main.js stehen, weil main.js beim Laden nach den
+		         Fenstern (.panel) und Kacheln (.thumb) sucht.
+		     EN: Builds title, menu, panels and tiles from settings.js.
+		         Must come BEFORE main.js, because main.js looks for the
+		         panels (.panel) and tiles (.thumb) when it loads.
+		     ===================================================================== -->
+			<script>
+			(function() {
+
+				// DE: Kleine Hilfsfunktion: Text für HTML-Attribute absichern.
+				// EN: Small helper: escape text for HTML attributes.
+				function attr(s) {
+					return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+				}
+
+				// -------------------------------------------------------------
+				// DE: Aussehen aus settings.js (style) an die CSS übergeben.
+				//     Die CSS-Variablen in main.css (:root) sind nur Ersatzwerte.
+				//     Reine Zahlen bei borderWidth bekommen automatisch "px",
+				//     "px" bei blur wird automatisch entfernt.
+				// EN: Pass the look from settings.js (style) to the CSS.
+				//     The CSS variables in main.css (:root) are only fallbacks.
+				//     Plain numbers for borderWidth automatically get "px",
+				//     "px" in blur is removed automatically.
+				// -------------------------------------------------------------
+				var st = SITE.style || {}, root = document.documentElement.style;
+				if (st.borderWidth !== undefined) {
+					var bw = String(st.borderWidth).trim();
+					if (/^\d+(\.\d+)?$/.test(bw)) bw += 'px';
+					root.setProperty('--mv-rahmen-dicke', bw);
+				}
+				if (st.borderStyle) root.setProperty('--mv-rahmen-art', st.borderStyle);
+				if (st.borderColor) root.setProperty('--mv-rahmen-farbe', st.borderColor);
+				if (st.blur !== undefined) root.setProperty('--mv-unschaerfe', String(parseFloat(st.blur) || 0));
+
+				// DE: Farbschicht, Hover-Farbe, Zoom, Dauer.
+				//     Farbe (#rrggbb oder #rgb) + Deckkraft in Prozent werden zu
+				//     rgba(...) zusammengesetzt. Fehlt ein Wert, gilt der
+				//     Ersatzwert aus main.css (:root).
+				// EN: Colour layer, hover colour, zoom, duration.
+				//     Colour (#rrggbb or #rgb) + opacity in percent are combined
+				//     into rgba(...). If a value is missing, the fallback from
+				//     main.css (:root) applies.
+				function rgba(hex, pct) {
+					var h = String(hex || '').trim().replace('#', '');
+					if (h.length === 3) h = h.replace(/./g, '$&$&');
+					if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+					var a = parseFloat(pct); if (isNaN(a)) a = 100;
+					a = Math.max(0, Math.min(100, a)) / 100;
+					return 'rgba(' + parseInt(h.slice(0, 2), 16) + ', ' + parseInt(h.slice(2, 4), 16) + ', ' + parseInt(h.slice(4, 6), 16) + ', ' + a + ')';
+				}
+				var ov = rgba(st.overlayColor, st.overlayOpacity), hv = rgba(st.hoverColor, st.hoverOpacity);
+				if (ov) root.setProperty('--mv-schleier', ov);
+				if (hv) root.setProperty('--mv-hover-farbe', hv);
+				if (st.zoom !== undefined && !isNaN(parseFloat(st.zoom))) root.setProperty('--mv-zoom', String(parseFloat(st.zoom)));
+				if (st.duration !== undefined && !isNaN(parseFloat(st.duration))) root.setProperty('--mv-dauer', Math.max(0, parseFloat(st.duration)) + 's');
+
+				// -------------------------------------------------------------
+				// DE: Gespeicherte Wahl aus dem Zahnrad laden (localStorage).
+				//     Auf dem Handy gelten immer die Voreinstellungen.
+				//     Wird auch vom Zahnrad-Skript weiter unten benutzt (MV_STATE).
+				// EN: Load the stored gear choice (localStorage).
+				//     On phones the defaults always apply.
+				//     Also used by the gear script further below (MV_STATE).
+				// -------------------------------------------------------------
+				// DE: Gespeichert unter "multiverse-by-testdesk-settings".
+				//     "size" ist ein Objekt mit einer Stufe pro Darstellung.
+				// EN: Stored under "multiverse-by-testdesk-settings".
+				//     "size" is an object with one step per layout.
+				var D = SITE.settings.defaults;
+				var state = JSON.parse(JSON.stringify(D));
+				try {
+					var saved = JSON.parse(localStorage.getItem('multiverse-by-testdesk-settings') || '{}');
+					Object.keys(state).forEach(function(k) {
+						if (!(k in saved)) return;
+						if (k === 'size' && saved.size && typeof saved.size === 'object') {
+							Object.keys(state.size).forEach(function(l) { if (saved.size[l] >= 1 && saved.size[l] <= 4) state.size[l] = saved.size[l]; });
+						} else if (k !== 'size') state[k] = saved[k];
+					});
+				} catch (e) { /* DE: Speicher nicht verfügbar / EN: storage not available */ }
+				window.MV_STATE = state;
+				var isPhone = window.matchMedia('(max-width: 736px)').matches;
+				var shuffleOn = isPhone ? SITE.settings.defaults.shuffle : state.shuffle;
+
+				// -------------------------------------------------------------
+				// DE: Browser-Titel und Titel in der Leiste
+				// EN: Browser title and title in the bar
+				// -------------------------------------------------------------
+				document.title = SITE.pageTitle;
+				document.getElementById('site-logo').innerHTML =
+					'<a href="' + attr(SITE.logo.link) + '"><strong>' + SITE.logo.bold + '</strong> ' + SITE.logo.normal + '</a>';
+
+				// -------------------------------------------------------------
+				// DE: Social-Icons und Kontaktformular als HTML-Bausteine
+				// EN: Social icons and contact form as HTML building blocks
+				// -------------------------------------------------------------
+				function socialHtml() {
+					var items = '';
+					SITE.social.forEach(function(s) {
+						if (!s.enabled) return;
+						// DE: Standard-Stil "brands"; mit Vorsilbe auch "solid fa-x" / "regular fa-x".
+						// EN: Default style "brands"; with prefix also "solid fa-x" / "regular fa-x".
+						var sic = String(s.icon || '').trim().split(/\s+/);
+						var sfam = (sic.length > 1 && (sic[0] === 'solid' || sic[0] === 'regular' || sic[0] === 'brands')) ? sic.shift() : 'brands';
+						items += '<li><a href="' + attr(s.url) + '" class="icon ' + sfam + ' ' + attr(sic.join(' ')) + '"><span class="label">' + s.label + '</span></a></li>';
+					});
+					return '<section><h2>' + SITE.socialTitle + '</h2><ul class="icons">' + items + '</ul></section>';
+				}
+
+				function formHtml() {
+					var f = SITE.contactForm;
+					return '<section>' +
+						'<h2>' + f.title + '</h2>' +
+						'<form method="post" action="#">' +
+							'<div class="fields">' +
+								'<div class="field half"><input type="text" name="name" placeholder="' + attr(f.name) + '" /></div>' +
+								'<div class="field half"><input type="text" name="email" placeholder="' + attr(f.email) + '" /></div>' +
+								'<div class="field"><textarea name="message" rows="4" placeholder="' + attr(f.message) + '"></textarea></div>' +
+							'</div>' +
+							'<ul class="actions">' +
+								'<li><input type="submit" value="' + attr(f.sendButton) + '" class="primary" /></li>' +
+								'<li><input type="reset" value="' + attr(f.resetButton) + '" /></li>' +
+							'</ul>' +
+						'</form>' +
+					'</section>';
+				}
+
+				// -------------------------------------------------------------
+				// DE: Menü und Fenster erzeugen.
+				//     Die Fenster bekommen automatisch die IDs footer, footer2,
+				//     footer3 ... (wie im Original, damit Theme-CSS/JS greift).
+				// EN: Generate menu and panels.
+				//     Panels automatically get the IDs footer, footer2,
+				//     footer3 ... (as in the original, so theme CSS/JS applies).
+				// -------------------------------------------------------------
+				var menuHtml = '', panelsHtml = '', panelCount = 0;
+
+				SITE.menu.forEach(function(item) {
+					if (!item.enabled) return;
+
+					// DE: Icon-Stil: "fa-x" = solid, "regular fa-x", "brands fa-x".
+					// EN: Icon style: "fa-x" = solid, "regular fa-x", "brands fa-x".
+					var ic = String(item.icon || '').trim().split(/\s+/);
+					var fam = (ic.length > 1 && (ic[0] === 'regular' || ic[0] === 'brands' || ic[0] === 'solid')) ? ic.shift() : 'solid';
+					var iconClass = 'icon ' + fam + ' ' + attr(ic.join(' '));
+
+					if (item.type === 'panel') {
+						panelCount++;
+						var id = panelCount === 1 ? 'footer' : 'footer' + panelCount;
+						var liClass = item.mobile ? '' : ' class="hide-mobile"';
+
+						// DE: display: "both" = Text + Icon, "text" = nur Text, "icon" = nur Icon
+						// EN: display: "both" = text + icon, "text" = text only, "icon" = icon only
+						var disp = item.display || 'both';
+						if (disp === 'text') {
+							menuHtml += '<li' + liClass + '><a href="#' + id + '">' + item.label + '</a></li>';
+						} else if (disp === 'icon') {
+							menuHtml += '<li' + liClass + '><a href="#' + id + '" class="' + iconClass + ' mv-icon-only" title="' + attr(item.label) + '" aria-label="' + attr(item.label) + '"></a></li>';
+						} else {
+							menuHtml += '<li' + liClass + '><a href="#' + id + '" class="' + iconClass + '">' + item.label + '</a></li>';
+						}
+
+						var left = '<section><h2>' + item.title + '</h2><p>' + item.text + '</p></section>';
+						if (item.social) left += socialHtml();
+						// DE: Footer-Text pro Fenster ein-/ausschaltbar (Standard: an).
+						// EN: Footer text can be switched on/off per panel (default: on).
+						if (item.footer !== false) left += '<p class="copyright">' + SITE.footerName + '</p>';
+
+						// DE: Mit Formular: zwei Spalten (split) wie im Original-About.
+						//     Ohne Formular: volle Breite wie das Info-Fenster.
+						// EN: With form: two columns (split) like the original About.
+						//     Without form: full width like the Info panel.
+						if (item.contactForm) {
+							panelsHtml += '<footer id="' + id + '" class="panel"><div class="inner split">' +
+								'<div>' + left + '</div><div>' + formHtml() + '</div></div></footer>';
+						} else {
+							panelsHtml += '<footer id="' + id + '" class="panel"><div class="inner">' +
+								'<div>' + left + '</div></div></footer>';
+						}
+					}
+					else if (item.type === 'settings') {
+						// DE: Zahnrad: nur Symbol, kein Text. Auf dem Handy immer aus.
+						// EN: Gear: icon only, no text. Always off on phones.
+						menuHtml += '<li class="hide-mobile"><a href="#" class="' + iconClass + ' mv-gear mv-icon-only" data-action="settings" title="' + attr(SITE.settings.labels.title) + '"></a></li>';
+					}
+				});
+
+				document.getElementById('site-menu').innerHTML = menuHtml;
+				document.getElementById('site-panels').outerHTML = panelsHtml;
+
+				// -------------------------------------------------------------
+				// DE: Datum einlesen: "2026-12-13" oder "13.12.2026".
+				//     Ergebnis: { dash: "2026-12-13", dot: "13.12.2026" }
+				//     oder null, wenn kein/ungültiges Datum.
+				// EN: Parse date: "2026-12-13" or "13.12.2026".
+				//     Result: { dash: "2026-12-13", dot: "13.12.2026" }
+				//     or null if missing/invalid.
+				// -------------------------------------------------------------
+				function parseDate(raw, file) {
+					if (!raw) return null;
+					var s = String(raw).trim(), y, m, d, r;
+					if ((r = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) { y = +r[1]; m = +r[2]; d = +r[3]; }
+					else if ((r = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s))) { d = +r[1]; m = +r[2]; y = +r[3]; }
+					else {
+						console.warn('[Multiverse] Ungültiges Datum / invalid date "' + s + '" bei / at file "' + file + '" - wird ignoriert / ignored.');
+						return null;
+					}
+					var test = new Date(y, m - 1, d);
+					if (test.getFullYear() !== y || test.getMonth() !== m - 1 || test.getDate() !== d) {
+						console.warn('[Multiverse] Ungültiges Datum / invalid date "' + s + '" bei / at file "' + file + '" - wird ignoriert / ignored.');
+						return null;
+					}
+					var mm = (m < 10 ? '0' : '') + m, dd = (d < 10 ? '0' : '') + d;
+					return { dash: y + '-' + mm + '-' + dd, dot: dd + '.' + mm + '.' + y };
+				}
+
+				// -------------------------------------------------------------
+				// DE: Sortieren: Bilder mit Datum werden untereinander sortiert
+				//     (neuestes zuerst) und wieder in die "Datums-Plätze" gesetzt.
+				//     Bilder ohne Datum behalten ihren Platz.
+				// EN: Sorting: images with a date are sorted among themselves
+				//     (newest first) and put back into the "date slots".
+				//     Images without a date keep their place.
+				// -------------------------------------------------------------
+				var list = SITE.images.filter(function(img) {
+					if (!img || !img.file) {
+						console.warn('[Multiverse] Eintrag ohne "file" wird übersprungen / entry without "file" is skipped.', img);
+						return false;
+					}
+					return true;
+				}).map(function(img, i) {
+					return { img: img, i: i, date: parseDate(img.date, img.file) };
+				});
+
+				if (shuffleOn) {
+					// DE: MISCHEN: zufällige Reihenfolge (Fisher-Yates), bei jedem Laden neu.
+					//     Die Datums-Sortierung wird dabei ignoriert.
+					// EN: SHUFFLE: random order (Fisher-Yates), new on every load.
+					//     Date sorting is ignored.
+					for (var m = list.length - 1; m > 0; m--) {
+						var r = Math.floor(Math.random() * (m + 1)), tmp = list[m];
+						list[m] = list[r]; list[r] = tmp;
+					}
+				} else if (SITE.gallery.sortByDate !== false) {
+					// DE: Nach Datum sortieren (abschaltbar über gallery.sortByDate).
+					// EN: Sort by date (can be switched off via gallery.sortByDate).
+					var slots = [], dated = [];
+					list.forEach(function(x, pos) { if (x.date) { slots.push(pos); dated.push(x); } });
+					dated.sort(function(a, b) {
+						if (a.date.dash === b.date.dash) return a.i - b.i;
+						return a.date.dash < b.date.dash ? 1 : -1;
+					});
+					slots.forEach(function(pos, k) { list[pos] = dated[k]; });
+				}
+
+				// -------------------------------------------------------------
+				// DE: Kacheln erzeugen. Leere Felder erzeugen kein HTML.
+				//     <h2>: Titel + zweite Zeile (Kachel und große Ansicht)
+				//     <p class="mv-desc">: Beschreibung (nur große Ansicht)
+				//     Ohne Text = kein <h2>/<p> = kein Textstreifen im Popup.
+				// EN: Generate tiles. Empty fields create no HTML.
+				//     <h2>: title + second line (tile and large view)
+				//     <p class="mv-desc">: description (large view only)
+				//     No text = no <h2>/<p> = no text strip in the popup.
+				// -------------------------------------------------------------
+				var g = SITE.gallery, thumbsHtml = '';
+
+				list.forEach(function(x) {
+					var img = x.img, file = img.file;
+					var line2 = '';
+					if (img.title2) {
+						line2 = img.title2;
+					} else if (x.date) {
+						// DE: Beide Formate ins HTML, CSS zeigt das gewählte.
+						// EN: Both formats into the HTML, CSS shows the chosen one.
+						line2 = '<span class="mv-d-dash">' + x.date.dash + '</span><span class="mv-d-dot">' + x.date.dot + '</span>';
+					}
+
+					var h2 = '';
+					if (img.title || line2) {
+						h2 = '<h2>' +
+							(img.title ? '<span class="mv-title">' + img.title + '</span>' : '') +
+							(line2 ? '<span class="mv-line2">' + line2 + '</span>' : '') +
+						'</h2>';
+					}
+					var desc = img.description ? '<p class="mv-desc">' + img.description + '</p>' : '';
+
+					thumbsHtml +=
+						'<article class="thumb"' + ((h2 || desc) ? ' data-mv-text="1"' : '') + '>' +
+							'<a href="' + attr(g.fullsFolder + file + g.extension) + '" class="image">' +
+								'<img src="' + attr(g.thumbsFolder + file + g.thumbSuffix + g.extension) + '" alt="' + attr(img.title || '') + '" />' +
+							'</a>' +
+							h2 + desc +
+						'</article>';
+				});
+				document.getElementById('main').innerHTML = thumbsHtml;
+
+			})();
+			</script>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.poptrox.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+
+		<!-- =====================================================================
+		     EDIT BY TESTDESK - EINSTELLUNGEN + LAYOUT-ENGINE
+		     SETTINGS + LAYOUT ENGINE
+		     DE: Zahnrad-Fenster, Speichern im Browser, Umschalten der
+		         Darstellungen, Berechnung von Flickr-Art, Pinterest-Art
+		         und Handy-Ansicht.
+		     EN: Gear panel, storing in the browser, switching layouts,
+		         calculating Flickr style, Pinterest style and phone view.
+		     ===================================================================== -->
+			<script>
+			(function() {
+
+				var S = SITE.settings, L = S.labels, LY = SITE.layouts;
+				var body = document.body, main = document.getElementById('main');
+				var panel = document.getElementById('mv-settings');
+				var STORE_KEY = 'multiverse-by-testdesk-settings';
+				var PHONE = window.matchMedia('(max-width: 736px)');
+
+				// -------------------------------------------------------------
+				// DE: Gespeicherte Wahl laden (localStorage). Fehlt etwas oder
+				//     ist der Speicher gesperrt, gelten die Voreinstellungen.
+				// EN: Load stored choice (localStorage). If something is missing
+				//     or storage is blocked, the defaults apply.
+				// -------------------------------------------------------------
+				// DE: Zustand kommt aus dem Generator (MV_STATE), siehe oben.
+				// EN: State comes from the generator (MV_STATE), see above.
+				var state = window.MV_STATE;
+
+				function save() {
+					try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+				}
+
+				// DE: Auf dem Handy gelten immer die Voreinstellungen.
+				// EN: On phones the defaults always apply.
+				function effective() {
+					return PHONE.matches ? S.defaults : state;
+				}
+
+				// -------------------------------------------------------------
+				// DE: Seitenverhältnisse der Vorschaubilder ermitteln.
+				// EN: Determine aspect ratios of the thumbnails.
+				// -------------------------------------------------------------
+				var thumbs = [].slice.call(main.querySelectorAll('.thumb'));
+				var ratios = thumbs.map(function() { return 1.5; });
+				var ready = false;
+
+				function loadRatios(done) {
+					var left = thumbs.length;
+					if (!left) { done(); return; }
+					thumbs.forEach(function(t, k) {
+						var img = t.querySelector('img');
+						function ok() {
+							if (img.naturalWidth && img.naturalHeight) ratios[k] = img.naturalWidth / img.naturalHeight;
+							if (--left === 0) done();
+						}
+						if (img.complete) ok();
+						else { img.addEventListener('load', ok); img.addEventListener('error', ok); }
+					});
+				}
+
+				// -------------------------------------------------------------
+				// DE: Kachel-Position setzen / zurücksetzen.
+				// EN: Set / reset tile position.
+				// -------------------------------------------------------------
+				function put(k, x, y, w, h) {
+					var s = thumbs[k].style;
+					s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = h + 'px';
+				}
+				function clearPositions() {
+					thumbs.forEach(function(t) { t.style.left = t.style.top = t.style.width = t.style.height = ''; });
+					main.style.height = '';
+				}
+
+				// -------------------------------------------------------------
+				// DE: FLICKR-ART: Reihen mit gleicher Höhe. Bilder kommen in eine
+				//     Reihe, bis sie voll ist. Dann wird die Reihe so skaliert, dass
+				//     sie genau die Breite füllt. Beim Umbruch wird geprüft, ob die
+				//     Reihe MIT oder OHNE das letzte Bild näher an der Zielhöhe ist.
+				//     Letzte Reihe: Zielhöhe, linksbündig.
+				// EN: FLICKR STYLE: rows of equal height. Images go into a row
+				//     until it is full. Then the row is scaled to fill the width
+				//     exactly. At each break it is checked whether the row WITH or
+				//     WITHOUT the last image is closer to the target height.
+				//     Last row: target height, left aligned.
+				// -------------------------------------------------------------
+				function layoutFlickr(W, target) {
+					var y = 0, row = [], sum = 0;
+					function place(r, h) {
+						var x = 0;
+						r.forEach(function(k) { var w = ratios[k] * h; put(k, x, y, w, h); x += w; });
+						y += h;
+					}
+					for (var k = 0; k < ratios.length; k++) {
+						row.push(k); sum += ratios[k];
+						if (sum * target >= W) {
+							var hWith = W / sum;
+							var hWithout = row.length > 1 ? W / (sum - ratios[k]) : Infinity;
+							if (Math.abs(hWithout - target) < Math.abs(hWith - target)) {
+								row.pop(); sum -= ratios[k];
+								place(row, hWithout);
+								row = [k]; sum = ratios[k];
+							} else {
+								place(row, hWith);
+								row = []; sum = 0;
+							}
+						}
+					}
+					if (row.length) place(row, Math.min(target, W / sum));
+					return y;
+				}
+
+				// -------------------------------------------------------------
+				// DE: PINTEREST-ART: gleich breite Spalten. Jedes Bild kommt in die
+				//     gerade kürzeste Spalte.
+				// EN: PINTEREST STYLE: columns of equal width. Every image goes
+				//     into the currently shortest column.
+				// -------------------------------------------------------------
+				function layoutPinterest(W, size) {
+					// DE: Anzahl Spalten = Breite / Zielbreite der Stufe (gerundet).
+					// EN: Number of columns = width / target width of the step (rounded).
+					var cols = Math.max(1, Math.round(W / size));
+					var cw = W / cols, hs = [];
+					for (var c = 0; c < cols; c++) hs.push(0);
+					ratios.forEach(function(r, k) {
+						var col = hs.indexOf(Math.min.apply(null, hs)), h = cw / r;
+						put(k, col * cw, hs[col], cw, h);
+						hs[col] += h;
+					});
+					return Math.max.apply(null, hs);
+				}
+
+				// -------------------------------------------------------------
+				// DE: RASTER: gleich große, beschnittene Kacheln.
+				//     Anzahl pro Reihe = Breite / Zielbreite der Größenstufe.
+				//     Höhe: aus der Form (z. B. 4:3) oder bei "original" wie im
+				//     Original-Theme abhängig von der Fensterhöhe (40 % - 2em,
+				//     mindestens 20em).
+				// EN: GRID: equal, cropped tiles.
+				//     Tiles per row = width / target width of the size step.
+				//     Height: from the shape (e.g. 4:3) or with "original" like the
+				//     original theme depending on window height (40% - 2em,
+				//     at least 20em).
+				// -------------------------------------------------------------
+				var SHAPES = { '1:1': 1, '4:3': 4/3, '3:2': 3/2, '16:9': 16/9, '3:4': 3/4, '2:3': 2/3, '9:16': 9/16 };
+				function layoutTiles(W, size, shape) {
+					var cols = Math.max(1, Math.round(W / size)), w = W / cols, h;
+					if (SHAPES[shape]) h = w / SHAPES[shape];
+					else {
+						var em = parseFloat(getComputedStyle(document.body).fontSize) || 16;
+						h = Math.max(window.innerHeight * 0.4 - 2 * em, 20 * em);
+					}
+					thumbs.forEach(function(t, k) { put(k, (k % cols) * w, Math.floor(k / cols) * h, w, h); });
+					return Math.ceil(thumbs.length / cols) * h;
+				}
+
+				// -------------------------------------------------------------
+				// DE: HANDY: eine Spalte, jedes Bild ganz sichtbar. Volle Breite;
+				//     ist ein Bild dann höher als der freie Bildschirm, wird es
+				//     auf diese Höhe verkleinert und mittig gesetzt.
+				// EN: PHONE: one column, every image fully visible. Full width;
+				//     if an image is then taller than the free screen, it is
+				//     scaled down to that height and centred.
+				// -------------------------------------------------------------
+				function layoutPhone(W) {
+					var header = document.getElementById('header');
+					var maxH = window.innerHeight - (header ? header.offsetHeight : 0);
+					var y = 0;
+					ratios.forEach(function(r, k) {
+						var w = W, h = W / r;
+						if (h > maxH) { h = maxH; w = h * r; }
+						put(k, (W - w) / 2, y, w, h);
+						y += h;
+					});
+					return y;
+				}
+
+				// -------------------------------------------------------------
+				// DE: Alles anwenden: Klassen auf <body>, Darstellung, Textplatz.
+				// EN: Apply everything: classes on <body>, layout, text room.
+				// -------------------------------------------------------------
+				function apply() {
+					var e = effective(), phone = PHONE.matches;
+
+					body.classList.toggle('date-dot', e.dateFormat === 'dot');
+					body.classList.toggle('no-tile-text', !e.tileText);
+					body.classList.toggle('no-popup-text', !e.popupText || phone);
+
+					// DE: Höhe des Textplatzes an die CSS geben. Ob er bei einem Bild
+					//     wirklich frei gehalten wird, entscheidet captionFor() pro Bild.
+					// EN: Pass the height of the text room to the CSS. Whether it is
+					//     really kept free for an image is decided per image by captionFor().
+					document.documentElement.style.setProperty('--mv-caption-space', LY.captionSpace + 'px');
+
+					// DE: Alle Darstellungen werden per JavaScript berechnet.
+					// EN: All layouts are calculated by JavaScript.
+					body.classList.toggle('layout-js', ready);
+					body.classList.toggle('layout-phone', phone && ready);
+
+					if (!ready) { clearPositions(); return; }
+
+					var step = Math.min(4, Math.max(1, +(e.size && e.size[e.layout]) || 3));
+					var size = LY.sizes[step - 1];
+					var W = main.clientWidth, H;
+					if (phone) H = layoutPhone(W);
+					else if (e.layout === 'flickr') H = layoutFlickr(W, size);
+					else if (e.layout === 'pinterest') H = layoutPinterest(W, size);
+					else H = layoutTiles(W, size, e.shape);
+					main.style.height = H + 'px';
+				}
+
+				// -------------------------------------------------------------
+				// DE: Zahnrad-Fenster aufbauen.
+				// EN: Build the gear panel.
+				// -------------------------------------------------------------
+				var fsEl = document.documentElement;
+				var fsRequest = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+				var fsAvailable = S.fullscreen && !!fsRequest && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+				function group(key, label, options) {
+					var html = '<div class="mv-row"><span class="mv-label">' + label + '</span><div class="mv-options">';
+					options.forEach(function(o) {
+						html += '<button type="button" data-key="' + key + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+					});
+					return html + '</div></div>';
+				}
+
+				// DE: Größe: 4 Knöpfe mit wachsenden Quadraten, "Klein" und "Groß" an den Enden.
+				// EN: Size: 4 buttons with growing squares, "small" and "large" at the ends.
+				function sizeGroup() {
+					var html = '<div class="mv-row"><span class="mv-label">' + L.size + '</span><div class="mv-options mv-sizes">';
+					for (var n = 1; n <= 4; n++) {
+						html += '<button type="button" data-key="size" data-value="' + n + '"><i class="mv-sq" style="width:' + (4 + n * 3) + 'px;height:' + (4 + n * 3) + 'px"></i></button>';
+					}
+					return html + '</div><div class="mv-ends"><span>' + L.small + '</span><span>' + L.large + '</span></div></div>';
+				}
+				// DE: Form (nur Raster): kleine Formsymbole mit Beschriftung.
+				// EN: Shape (grid only): small shape symbols with label.
+				function shapeGroup() {
+					var list = ['original', '1:1', '4:3', '3:2', '16:9', '3:4', '2:3', '9:16'];
+					var html = '<div class="mv-row mv-shape-row"><span class="mv-label">' + L.shape + '</span><div class="mv-shapes">';
+					list.forEach(function(sh) {
+						var r = SHAPES[sh], w, h;
+						if (!r) { w = 18; h = 14; } else if (r >= 1) { w = 22; h = Math.round(22 / r); } else { h = 22; w = Math.round(22 * r); }
+						html += '<button type="button" data-key="shape" data-value="' + sh + '"><i class="mv-shape' + (r ? '' : ' mv-shape-orig') + '" style="width:' + w + 'px;height:' + h + 'px"></i><span>' + (r ? sh : L.original) + '</span></button>';
+					});
+					return html + '</div></div>';
+				}
+
+				panel.innerHTML =
+					'<h3>' + L.title + '</h3>' +
+					group('layout', L.layout, [['tiles', L.tiles], ['flickr', L.flickr], ['pinterest', L.pinterest]]) +
+					sizeGroup() +
+					shapeGroup() +
+					group('dateFormat', L.date, [['dash', L.dash], ['dot', L.dot]]) +
+					group('tileText', L.tileText, [['true', L.on], ['false', L.off]]) +
+					group('popupText', L.popupText, [['true', L.on], ['false', L.off]]) +
+					group('shuffle', L.shuffle, [['true', L.on], ['false', L.off]]) +
+					(state.shuffle ? '<div class="mv-options mv-fullscreen"><button type="button" data-action="reshuffle">' + L.reshuffle + '</button></div>' : '') +
+					(fsAvailable ? '<div class="mv-options mv-fullscreen"><button type="button" data-action="fullscreen">' + L.fullscreen + '</button></div>' : '');
+
+				// DE: Aktiven Knopf markieren.
+				// EN: Mark the active button.
+				function markActive() {
+					[].forEach.call(panel.querySelectorAll('button[data-key]'), function(b) {
+						var k = b.getAttribute('data-key');
+						var cur = k === 'size' ? state.size[state.layout] : state[k];
+						b.classList.toggle('active', String(cur) === b.getAttribute('data-value'));
+					});
+					// DE: Form nur im Raster zeigen. / EN: Show shape only in grid mode.
+					var sr = panel.querySelector('.mv-shape-row');
+					if (sr) sr.style.display = state.layout === 'tiles' ? '' : 'none';
+				}
+
+				// DE: Klick auf eine Option: speichern und anwenden.
+				// EN: Click on an option: store and apply.
+				panel.addEventListener('click', function(ev) {
+					ev.stopPropagation();
+					var b = ev.target.closest('button');
+					if (!b) return;
+					if (b.getAttribute('data-action') === 'fullscreen') {
+						// DE: Vollbild an/aus. Verlassen auch mit ESC.
+						// EN: Fullscreen on/off. Also leave with ESC.
+						var inFs = document.fullscreenElement || document.webkitFullscreenElement;
+						if (inFs) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+						else fsRequest.call(fsEl);
+						return;
+					}
+					if (b.getAttribute('data-action') === 'reshuffle') {
+						// DE: Neu mischen = Seite neu laden (jedes Laden mischt neu).
+						// EN: Reshuffle = reload the page (every load shuffles anew).
+						location.reload();
+						return;
+					}
+					var key = b.getAttribute('data-key'), val = b.getAttribute('data-value');
+					var newVal = (val === 'true') ? true : (val === 'false') ? false : val;
+					if (key === 'shuffle') {
+						// DE: Mischen an/aus: speichern und neu laden, damit Kacheln und
+						//     Lightbox dieselbe Reihenfolge haben.
+						// EN: Shuffle on/off: store and reload so tiles and lightbox
+						//     share the same order.
+						if (state.shuffle !== newVal) { state.shuffle = newVal; save(); location.reload(); }
+						return;
+					}
+					if (key === 'size') state.size[state.layout] = +newVal;
+					else state[key] = newVal;
+					save(); markActive(); apply();
+				});
+
+				// DE: Zahnrad öffnet/schließt das Fenster.
+				// EN: Gear opens/closes the panel.
+				[].forEach.call(document.querySelectorAll('[data-action="settings"]'), function(a) {
+					a.addEventListener('click', function(ev) {
+						ev.preventDefault(); ev.stopPropagation();
+						panel.classList.toggle('active');
+					});
+				});
+
+				// DE: Schließen bei Klick daneben oder ESC.
+				// EN: Close on click outside or ESC.
+				document.addEventListener('click', function() { panel.classList.remove('active'); });
+				document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') panel.classList.remove('active'); });
+
+				// -------------------------------------------------------------
+				// DE: Start: Voreinstellungen anwenden, dann Bildformate lesen und
+				//     neu berechnen. Bei Größenänderung des Fensters neu berechnen.
+				// EN: Start: apply settings, then read image formats and
+				//     recalculate. Recalculate when the window is resized.
+				// -------------------------------------------------------------
+				// -------------------------------------------------------------
+				// DE: Die Lightbox schreibt bei Bildern ohne Text "(untitled)" in
+				//     den Textstreifen. Ein Beobachter prüft bei jedem Bildwechsel,
+				//     ob echter Text (Titel/Beschreibung) drinsteht. Wenn nicht,
+				//     bekommt der Streifen die Klasse "mv-empty" und wird versteckt.
+				// EN: The lightbox writes "(untitled)" into the text strip for
+				//     images without text. An observer checks on every image change
+				//     whether real text (title/description) is inside. If not, the
+				//     strip gets the class "mv-empty" and is hidden.
+				// -------------------------------------------------------------
+				function checkCaption() {
+					[].forEach.call(document.querySelectorAll('.poptrox-popup .caption'), function(c) {
+						c.classList.toggle('mv-empty', !c.querySelector('h2, p'));
+					});
+				}
+				new MutationObserver(checkCaption).observe(body, { childList: true, subtree: true, characterData: true });
+
+				// -------------------------------------------------------------
+				// DE: Offenes Fenster (About, Info ...): Klasse "mv-panel-open"
+				//     am body, solange ein Fenster offen ist. Die CSS dunkelt
+				//     damit die Galerie dahinter ab.
+				// EN: Open panel (About, Info ...): class "mv-panel-open" on the
+				//     body while a panel is open. The CSS uses it to dim the
+				//     gallery behind it.
+				// -------------------------------------------------------------
+				function checkPanels() {
+					body.classList.toggle('mv-panel-open', !!document.querySelector('.panel.active'));
+				}
+				[].forEach.call(document.querySelectorAll('.panel'), function(pn) {
+					new MutationObserver(checkPanels).observe(pn, { attributes: true, attributeFilter: ['class'] });
+				});
+
+				// -------------------------------------------------------------
+				// DE: Platz für Text unter dem großen Bild nur,
+				//     wenn DIESES Bild Text hat (und Text in großer Ansicht an
+				//     ist und kein Handy). Die Lightbox meldet vor dem Laden jedes
+				//     Bildes "poptrox_switch" mit der Nummer des Bildes; erst nach
+				//     dem Laden berechnet sie die Größe. Dazwischen wird hier der
+				//     Platz (windowHeightPad) und die Klasse "mv-caption-on" gesetzt.
+				// EN: Room for text below the large image only if
+				//     THIS image has text (and text in large view is on and it is
+				//     not a phone). Before loading each image the lightbox fires
+				//     "poptrox_switch" with the image number; it calculates the
+				//     size only after loading. In between, the room
+				//     (windowHeightPad) and the class "mv-caption-on" are set here.
+				// -------------------------------------------------------------
+				function captionFor(index) {
+					var e = effective();
+					var t = thumbs[index];
+					var on = !!t && t.getAttribute('data-mv-text') === '1' && e.popupText && !PHONE.matches;
+					body.classList.toggle('mv-caption-on', on);
+					if (main._poptrox) main._poptrox.windowHeightPad = on ? -LY.captionSpace : 0;
+				}
+				jQuery('.poptrox-popup').on('poptrox_switch', function(ev, index) { captionFor(index); });
+
+				markActive();
+				apply();
+				loadRatios(function() { ready = true; apply(); });
+
+				var timer;
+				window.addEventListener('resize', function() {
+					clearTimeout(timer);
+					timer = setTimeout(apply, 120);
+				});
+
+			})();
+			</script>
+
+		<!-- =====================================================================
+		     EDIT BY TESTDESK - SWIPE
+		     DE: Wischen zwischen den Bildern in der Lightbox (Handy, Tablet).
+		         Eigener Touch-Handler, keine externe Bibliothek nötig.
+		     EN: Swipe between images in the lightbox (phone, tablet).
+		         Own touch handler, no external library needed.
+		     ===================================================================== -->
+			<script>
+			(function($) {
+				var startX = 0;
+				var startY = 0;
+				var endX = 0;
+				var endY = 0;
+
+				// DE: Mindest-Wischweg in Pixeln, damit kein Versehen auslöst.
+				// EN: Minimum swipe distance in pixels so accidental touches don't trigger.
+				var minSwipeDistance = 50;
+
+				$(document).ready(function() {
+
+					// DE: Startpunkt merken. Gebunden an body, weil das Popup erst beim Klick entsteht.
+					// EN: Remember the start point. Bound to body because the popup only exists after a click.
+					$('body').on('touchstart', '.poptrox-popup', function(e) {
+						var touch = e.originalEvent.touches[0];
+						startX = touch.clientX;
+						startY = touch.clientY;
+					});
+
+					// DE: Endpunkt merken und auswerten.
+					// EN: Remember the end point and evaluate.
+					$('body').on('touchend', '.poptrox-popup', function(e) {
+						var touch = e.originalEvent.changedTouches[0];
+						endX = touch.clientX;
+						endY = touch.clientY;
+						handleSwipe();
+					});
+
+					function handleSwipe() {
+						var diffX = endX - startX;
+						var diffY = endY - startY;
+
+						// DE: Nur reagieren, wenn waagerecht stärker gewischt wurde als senkrecht.
+						// EN: Only react when the horizontal movement is larger than the vertical one.
+						if (Math.abs(diffX) > Math.abs(diffY)) {
+							if (Math.abs(diffX) > minSwipeDistance) {
+								if (diffX > 0) {
+									// DE: Nach rechts gewischt = vorheriges Bild
+									// EN: Swiped right = previous image
+									$('.poptrox-popup .nav-previous').trigger('click');
+								} else {
+									// DE: Nach links gewischt = nächstes Bild
+									// EN: Swiped left = next image
+									$('.poptrox-popup .nav-next').trigger('click');
+								}
+							}
+						}
+					}
+				});
+			})(jQuery);
+			</script>
+	</body>
+</html>
